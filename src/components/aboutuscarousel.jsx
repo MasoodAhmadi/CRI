@@ -13,14 +13,12 @@ export default function AboutUsCarousel() {
       style={{
         position: "",
         background: "#fbfbfb",
-        // borderRadius: "8px",
         boxShadow: "0 4px 12px rgba(14, 133, 33, 0.1)",
       }}
     >
       <AboutUsCarouselContainer id="about">
         <Container fluid className="py-4 px-3">
           <Row className="about-row g-3">
-            {/* Left Column - Carousel */}
             <Col xs={6} className="about-column">
               <div className="about-carousel">
                 <Carousels size={size} />

@@ -1,16 +1,16 @@
 import React from "react";
-import Home from "./pages/Home";
 import Events from "./pages/Events";
 import Matches from "./pages/Matches";
 import NotFound from "./pages/NotFound";
+import HomePage from "./pages/HomePage";
 import Footer from "./components/footer";
 import Navbar from "./components/navbars";
-import ScrollManager from "./ScrollManager";
-import { Routes, Route } from "react-router-dom";
-import Dashboard from "./pages/dashboard/Dashboard";
-import MembershipPage from "./pages/MembershipPage";
 import PlayersPage from "./pages/Players";
+import ScrollManager from "./ScrollManager";
 import ShpageezaFI from "./pages/ShpageezaFI";
+import { Routes, Route } from "react-router-dom";
+import MembershipPage from "./pages/MembershipPage";
+import Dashboard from "./pages/dashboard/Dashboard";
 import DashboardUsers from "./pages/dashboard/DashboardUsers";
 import DashboardEvents from "./pages/dashboard/DashboardEvents";
 import DashboardMatches from "./pages/dashboard/DashboardMatches";
@@ -23,7 +23,7 @@ export default function App() {
       <ScrollManager />
       <div className="app-main">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/events" element={<Events />} />
           <Route path="/matches" element={<Matches />} />
           <Route path="/membership" element={<MembershipPage />} />

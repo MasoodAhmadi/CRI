@@ -8,10 +8,7 @@ import { Card as BootstrapCard, Badge, Spinner } from "react-bootstrap";
 import { Calendar2CheckFill, PeopleFill, Receipt } from "react-bootstrap-icons";
 
 const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  import.meta.env.VITE_BACKEND_URL_3 ||
-  import.meta.env.VITE_BACKEND_URL_2 ||
-  "";
+  import.meta.env.VITE_BACKEND_URL || "no backend service working! ";
 
 export default function Content() {
   const navigate = useNavigate();
@@ -37,9 +34,6 @@ export default function Content() {
 
       const response = await res.json();
 
-      console.log("Matches API response:", response);
-
-      // Supports both response formats
       const matchData = Array.isArray(response) ? response : response.data;
 
       if (!Array.isArray(matchData)) {
@@ -74,7 +68,6 @@ export default function Content() {
       style={{
         position: "",
         background: "#fbfbfb",
-        // borderRadius: "8px",
         boxShadow: "0 4px 12px rgba(14, 133, 33, 0.1)",
       }}
     >
@@ -151,13 +144,7 @@ export default function Content() {
                           >
                             VS
                           </div>
-
-                          {/* <small className="text-muted">
-                            {match.winner ? `${match.winner} Won` : "Result"}
-                          </small> */}
                         </div>
-
-                        {/* TEAM 2 */}
 
                         <div className="text-center">
                           <img
@@ -194,7 +181,6 @@ export default function Content() {
                             ? `Winner: ${match.winner} - ${match.result}`
                             : "Match Result Pending"}
                         </small>
-                        {/* {match.result} */}
                       </div>
                     </BootstrapCard.Body>
                   </BootstrapCard>
@@ -202,8 +188,6 @@ export default function Content() {
               ))}
             </Row>
           )}
-
-          {/* NAVIGATION - BOTTOM */}
 
           <div className="mt-4 pt-3">
             <h4 className="fw-bold text-center mb-4 text-secondary">Explore</h4>

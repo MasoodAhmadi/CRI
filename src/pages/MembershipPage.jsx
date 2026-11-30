@@ -6,14 +6,16 @@ import PrivacyandTerms from "../components/privacyandterms";
 import { PersonBadgeFill, Phone } from "react-bootstrap-icons";
 import { Form, Button, Container, Row } from "react-bootstrap";
 
-const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL || "no backend service working! ";
+// const API_BASE_URL =
+// import.meta.env.VITE_BACKEND_URL || "no backend service working! ";
 export default function MembershipPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     city: "",
+    role: "",
+    jerseyNumber: "",
   });
 
   const [loading, setLoading] = useState(false);
@@ -35,6 +37,15 @@ export default function MembershipPage() {
     if (!form.email) newErrors.email = "Email is required";
     if (!form.phone) newErrors.phone = "phone number is required";
     if (!form.city) newErrors.city = "City is required";
+    if (!form.role) newErrors.role = "Player role is required";
+
+    if (
+      form.jerseyNumber === "" ||
+      !Number.isInteger(Number(form.jerseyNumber)) ||
+      Number(form.jerseyNumber) < 0
+    ) {
+      newErrors.jerseyNumber = "Enter a valid jersey number";
+    }
     if (!acceptedTerms) newErrors.terms = "You must agree to the terms";
 
     return newErrors;
@@ -61,6 +72,8 @@ export default function MembershipPage() {
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         city: form.city.trim(),
+        role: form.role,
+        jerseyNumber: Number(form.jerseyNumber),
       };
 
       if (!import.meta.env.VITE_BACKEND_URL) {
@@ -108,6 +121,8 @@ export default function MembershipPage() {
         email: "",
         phone: "",
         city: "",
+        role: "",
+        jerseyNumber: "",
       });
 
       setErrors({});
@@ -213,6 +228,43 @@ export default function MembershipPage() {
                         />
                         <Form.Control.Feedback type="invalid">
                           {errors.city}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col md={6}>
+                      <Form.Group className="mb-3">
+                        <Form.Select
+                          name="role"
+                          value={form.role}
+                          onChange={handleChange}
+                        >
+                          <option value="">Select Player Role</option>
+                          <option value="Batter">Batter</option>
+                          <option value="Bowler">Bowler</option>
+                          <option value="All-rounder">All-rounder</option>
+                          <option value="Wicketkeeper">Wicketkeeper</option>
+                        </Form.Select>
+                        <Form.Control.Feedback type="invalid">
+                          {errors.role}
+                        </Form.Control.Feedback>
+                      </Form.Group>
+                    </Col>
+
+                    <Col md={6}>
+                      <Form.Group className="mb-3">
+                        <Form.Label>Jersey Number*</Form.Label>
+                        <Form.Control
+                          type="number"
+                          name="jerseyNumber"
+                          value={form.jerseyNumber}
+                          onChange={handleChange}
+                          placeholder="Enter jersey number"
+                          min="0"
+                        />
+                        <Form.Control.Feedback type="invalid">
+                          {errors.jerseyNumber}
                         </Form.Control.Feedback>
                       </Form.Group>
                     </Col>
