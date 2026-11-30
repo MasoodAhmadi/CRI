@@ -518,6 +518,48 @@ footer {
     position: static;
   }
 }
+/* share facebook, instagram, whatsapp */
+
+.social-share {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  transition: all 0.25s ease;
+}
+
+.whatsapp-share {
+  color: #25d366;
+}
+
+.whatsapp-share:hover {
+  background: #25d366;
+  color: white;
+  transform: translateY(-3px);
+}
+
+.facebook-share {
+  color: #1877f2;
+}
+
+.facebook-share:hover {
+  background: #1877f2;
+  color: white;
+  transform: translateY(-3px);
+}
+
+.instagram-share {
+  color: #c13584;
+}
+
+.instagram-share:hover {
+  background: #c13584;
+  color: white;
+  transform: translateY(-3px);
+}
 
 /* Animation */
 @keyframes fadeInUp {

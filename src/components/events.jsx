@@ -17,6 +17,7 @@ import {
   Spinner,
   Alert,
 } from "react-bootstrap";
+import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
 
 const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL || "no backend service working!";
@@ -56,6 +57,53 @@ export default function Events() {
 
     fetchEvents();
   }, []);
+
+  // share event function
+  const handleShare = async (event, platform) => {
+    const eventUrl = `${window.location.origin}/events/${event._id}`;
+
+    const shareText = `${event.title}\n\n${event.description || ""}
+
+📅 Date: ${new Date(event.date).toLocaleDateString()}
+
+Discover more about this event: ${eventUrl}`;
+
+    if (platform === "whatsapp") {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(shareText)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } else if (platform === "facebook") {
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(eventUrl)}`,
+        "_blank",
+        "noopener,noreferrer",
+      );
+    } else if (platform === "instagram") {
+      // Opens the device's native sharing menu where available
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: event.title,
+            text: shareText,
+            url: eventUrl,
+          });
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            console.error("Sharing failed:", error);
+          }
+        }
+      } else {
+        try {
+          await navigator.clipboard.writeText(eventUrl);
+          alert("Event link copied! You can now share it on Instagram.");
+        } catch {
+          alert(`Copy this event link to share: ${eventUrl}`);
+        }
+      }
+    }
+  };
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -134,6 +182,8 @@ export default function Events() {
             {event.description}
           </Card.Text>
 
+          {/* <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4"></div> */}
+
           <div className="d-flex justify-content-between align-items-center mt-4">
             <small className="text-muted">
               {upcoming ? (
@@ -149,6 +199,39 @@ export default function Events() {
               )}
             </small>
 
+            <div className="d-flex align-items-center gap-2 flex-wrap">
+              <small className="fw-semibold text-muted me-1">Share:</small>
+
+              <Button
+                variant="light"
+                size="sm"
+                className="social-share whatsapp-share"
+                title="Share on WhatsApp"
+                onClick={() => handleShare(event, "whatsapp")}
+              >
+                <Whatsapp size={19} />
+              </Button>
+
+              <Button
+                variant="light"
+                size="sm"
+                className="social-share facebook-share"
+                title="Share on Facebook"
+                onClick={() => handleShare(event, "facebook")}
+              >
+                <Facebook size={19} />
+              </Button>
+
+              <Button
+                variant="light"
+                size="sm"
+                className="social-share instagram-share"
+                title="Share using your device's sharing menu"
+                onClick={() => handleShare(event, "instagram")}
+              >
+                <Instagram size={19} />
+              </Button>
+            </div>
             <Button
               variant={upcoming ? "success" : "outline-secondary"}
               className="rounded-pill px-4"
@@ -170,7 +253,7 @@ export default function Events() {
         className="position-relative d-flex align-items-center gap-2 flex-wrap"
         style={{
           minHeight: "280px",
-          backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.8), rgba(0,0,0,0.35)), url(${image3})`,
+          backgroundImage: `linear-gradient(90deg, rgba(0,0,0,0.8), rgba(0,0,0,0.35)), url("/events2.jpg")`,
           backgroundSize: "cover",
           backgroundPosition: "center 45%",
           borderRadius: "0 0 20px 20px",
