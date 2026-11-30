@@ -4,28 +4,19 @@ import Carousels from "./carousel";
 import useWindowSize from "../utils/useWindowsSize";
 import { AboutUsCarouselContainer } from "../styles/carousel.style";
 
-export default function AboutUsCarousel() {
+export default function AboutUs() {
   const size = useWindowSize();
 
   return (
-    <Container
-      className="p-0"
-      style={{
-        position: "",
-        background: "#fbfbfb",
-        boxShadow: "0 4px 12px rgba(14, 133, 33, 0.1)",
-      }}
-    >
+    <Container className="py-1 px-0">
       <AboutUsCarouselContainer id="about">
-        <Container fluid className="py-4 px-3">
+        <Container fluid className="py-4 px-0">
           <Row className="about-row g-3">
             <Col xs={6} className="about-column">
               <div className="about-carousel">
                 <Carousels size={size} />
               </div>
             </Col>
-
-            {/* Right Column - About Us */}
             <Col xs={6} className="about-column">
               <div className="about-text">
                 <h2 className="fw-bold text-dark mb-3">About Us</h2>

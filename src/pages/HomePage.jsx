@@ -3,15 +3,15 @@ import Events from "../components/events";
 import { Row, Col } from "react-bootstrap";
 import Contents from "../components/content";
 import ScrollToTop from "../components/scroll";
-import AboutUsCarousel from "../components/aboutuscarousel";
+import AboutUs from "../components/aboutus";
 import Sponsers from "../components/sponsers";
 
 export default function HomePage() {
   return (
     <div>
-      <Contents />
-      <AboutUsCarousel />
+      <AboutUs />
       <Events />
+      <Contents />
       <Sponsers />
       <ScrollToTop />
     </div>

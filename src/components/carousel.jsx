@@ -66,20 +66,12 @@ export default function Carousels({ size }) {
         {size.width > 782 ? (
           <div className="carousel-caption d-none d-md-block">
             <p>Shpageeza Cricket</p>
-            {/* <strong>
-              Cricket tournament from Afghanis to Afghanis in Hervanta, Tampere
-              - Finland
-            </strong> */}
           </div>
         ) : (
           <Carousel.Caption>
             <p style={{ fontSize: "0.1rem", marginBottom: "0.1rem" }}>
               Shpageeza Cricket
             </p>
-            {/* <p style={{ fontSize: "0.1rem", marginBottom: "0.1rem" }}>
-              Cricket tournament from Afghanis to Afghanis in Hervanta, Tampere
-              - Finland
-            </p> */}
           </Carousel.Caption>
         )}
       </Carousel.Item>
