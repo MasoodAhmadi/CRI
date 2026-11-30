@@ -8,6 +8,7 @@ import {
   Badge,
   Spinner,
 } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
 import PaginationComponent from "../components/pagination";
 
 const API_BASE_URL =
@@ -18,6 +19,7 @@ const PAGE_SIZE = 3;
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const [upcomingPage, setUpcomingPage] = useState(1);
   const [pastPage, setPastPage] = useState(1);
@@ -107,7 +109,7 @@ export default function EventsPage() {
             <Button
               variant="success"
               className="w-100"
-              onClick={() => handleRegister(event._id)}
+              onClick={() => navigate(`/events/${event._id}/register`)}
             >
               Register
             </Button>

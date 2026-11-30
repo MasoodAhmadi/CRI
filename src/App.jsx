@@ -1,5 +1,5 @@
 import React from "react";
-import Events from "./pages/Events";
+import Events from "./pages/EventsPage";
 import Matches from "./pages/Matches";
 import NotFound from "./pages/NotFound";
 import HomePage from "./pages/HomePage";

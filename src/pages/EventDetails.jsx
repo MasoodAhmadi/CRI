@@ -78,6 +78,15 @@ export default function EventDetails() {
     );
   }
 
+  // Compare calendar dates, not the current time
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const eventDay = event.date ? new Date(event.date) : null;
+  if (eventDay) eventDay.setHours(0, 0, 0, 0);
+
+  const isPastEvent = eventDay && eventDay < today;
+
   const eventDate = event.date
     ? new Date(event.date).toLocaleDateString("en-GB", {
         day: "numeric",
@@ -86,15 +95,11 @@ export default function EventDetails() {
       })
     : "Date not announced";
 
-  const formatTime = (time) => {
-    if (!time) return "Not announced";
-    return time;
-  };
+  const formatTime = (time) => time || "Not announced";
 
   return (
     <div className="event-details-page">
       <Container className="py-5">
-        {/* Back Button */}
         <Button
           variant="outline-success"
           className="mb-4"
@@ -106,17 +111,15 @@ export default function EventDetails() {
 
         {/* Event Header */}
         <div className="event-details-header mb-4">
-          <Badge bg="success" className="mb-3">
-            Tournament Information
+          <Badge bg={isPastEvent ? "secondary" : "success"} className="mb-3">
+            {isPastEvent ? "Completed Event" : "Upcoming Tournament"}
           </Badge>
 
           <h1>{event.title}</h1>
-
           <p>{event.description}</p>
         </div>
 
         <Row className="g-4">
-          {/* Main Information */}
           <Col lg={8}>
             <Card className="event-info-card border-0 shadow-sm">
               <Card.Body className="p-4">
@@ -182,7 +185,6 @@ export default function EventDetails() {
                   {event.description || "No additional information available."}
                 </p>
 
-                {/* Additional fields can be displayed here */}
                 {event.registrationDeadline && (
                   <p>
                     <strong>Registration Deadline: </strong>
@@ -213,11 +215,14 @@ export default function EventDetails() {
           <Col lg={4}>
             <Card className="event-register-card border-0 shadow-sm">
               <Card.Body className="p-4">
-                <h4>Join the Tournament</h4>
+                <h4>
+                  {isPastEvent ? "Event Completed" : "Join the Tournament"}
+                </h4>
 
                 <p className="text-muted">
-                  Interested in participating? Contact the organizers for
-                  registration information.
+                  {isPastEvent
+                    ? "This tournament has already taken place. Registration is no longer available."
+                    : "Interested in participating? Complete the registration form to join this tournament."}
                 </p>
 
                 <div className="mb-3">
@@ -230,20 +235,24 @@ export default function EventDetails() {
                   <p>{eventDate}</p>
                 </div>
 
-                <Button
-                  variant="success"
-                  className="w-100"
-                  onClick={() => {
-                    // Registration functionality can be added here.
-                    // For now, this button directs users to contact the organizer.
-                    navigate(`/membership`);
-                  }}
-                >
-                  Register Now
-                </Button>
+                {isPastEvent ? (
+                  <Button variant="secondary" className="w-100" disabled>
+                    Registration Closed
+                  </Button>
+                ) : (
+                  <Button
+                    variant="success"
+                    className="w-100"
+                    onClick={() => navigate(`/events/${event._id}/register`)}
+                  >
+                    Register Now
+                  </Button>
+                )}
 
                 <p className="small text-muted text-center mt-3 mb-0">
-                  Contact the organization for registration assistance.
+                  {isPastEvent
+                    ? "Thank you for your interest in this event."
+                    : "Please complete the registration form to participate."}
                 </p>
               </Card.Body>
             </Card>
