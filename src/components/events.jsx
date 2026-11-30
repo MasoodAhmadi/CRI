@@ -60,15 +60,15 @@ export default function Events() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const upcomingEvents = events.filter((event) => {
-    const eventDate = new Date(event.date);
-    return !isNaN(eventDate.getTime()) && eventDate >= today;
-  });
+  const upcomingEvents = events
+    .filter((event) => new Date(event.date) >= today)
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 2);
 
-  const pastEvents = events.filter((event) => {
-    const eventDate = new Date(event.date);
-    return !isNaN(eventDate.getTime()) && eventDate < today;
-  });
+  const pastEvents = events
+    .filter((event) => new Date(event.date) < today)
+    .sort((a, b) => new Date(b.date) - new Date(a.date))
+    .slice(0, 2);
 
   const EventCard = ({ event, upcoming }) => (
     <Col lg={6} md={6} sm={12} className="mb-3">
