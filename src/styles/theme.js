@@ -1,7 +1,7 @@
 export const theme = {
     colors: {
-        primary: "#54913e",      // main green
-        secondary: "#28A745",    // darker green
+        primary: "#075b35",      // main green
+        secondary: "#198754",    // darker green
         accent: "#FFCC00",       // highlight / hover
         danger: "#DC3545",
         dark: "#212529",
@@ -10,6 +10,8 @@ export const theme = {
         gray300: "#DEE2E6",
         gray600: "#6C757D",
     },
+
+    // linear-gradient(120deg, #075b35, #198754);
 
     typography: {
         fontFamily: "'Inter', system-ui, sans-serif",

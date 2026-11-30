@@ -1,135 +1,98 @@
 import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
-// import { SponserSection, SponserImage } from "../styles/sponsers.style";
+import { Container, Row, Col, Card, Badge } from "react-bootstrap";
+
+const sponsors = [
+  {
+    name: "Insaf Market",
+    image: "/insaf.png",
+    website: "https://insafmarket.fi/",
+    description: "Supporting our sports community and helping us grow.",
+  },
+  {
+    name: "Nupelda",
+    image: "/nupelda.png",
+    website: "https://nupelda.fi/",
+    description: "Supporting our activities and community development.",
+  },
+  {
+    name: "Hewad Market",
+    image: "/hewad.png",
+    website: "https://www.hewadmarket.fi/",
+    description: "A valued supporter of our sports activities and events.",
+  },
+];
 
 export default function Sponsers() {
   return (
-    <>
+    <section className="py-5" style={{ background: "#f3f7f4" }}>
       <Container>
-        <div
-          style={{
-            width: "100%",
-            background: "#fdfdfd",
-            padding: "60px 20px",
-            borderRadius: "0",
-            boxShadow: "inset 0 -1px 5px rgba(93, 93, 93, 0.05)",
-          }}
-        >
-          <h2 className="text-center mb-5 fw-bold text-dark">Our Sponsors</h2>
-          <Row className="g-4 d-flex text-center justify-content-center mx-0">
-            <Col xs={12} md={4} className="">
-              <div
-                className="d-flex justify-content-center align-items-center"
-                style={{ height: "100%" }}
-              >
-                <div
-                  className="float-horizontal"
-                  style={{
-                    padding: "20px",
-                    borderRadius: "12px",
-                    background: "#fff",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.06)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <img
-                    src="/insaf.png"
-                    alt="Insaf Market"
-                    width={190}
-                    height={190}
-                    className="mb-3"
-                    style={{ objectFit: "contain" }}
-                    onClick={() => {
-                      window.open("https://insafmarket.fi/", "_blank");
-                    }}
-                  />
-                  <p className="text-muted small mb-0">
-                    Sponsor One has been a key supporter of our mission and
-                    growth.
-                  </p>
-                </div>
-              </div>
-            </Col>
-            <Col xs={12} md={4} className="">
-              <div
-                className="d-flex justify-content-center align-items-center"
-                style={{ height: "100%" }}
-              >
-                <div
-                  className="float-horizontal"
-                  style={{
-                    padding: "20px",
-                    borderRadius: "12px",
-                    background: "#fff",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.06)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <img
-                    src="/nupelda.png"
-                    alt="nupelda"
-                    width={190}
-                    height={190}
-                    className="mb-3"
-                    style={{ objectFit: "contain" }}
-                    onClick={() => {
-                      window.open("https://nupelda.fi/", "_blank");
-                    }}
-                  />
-                  <p className="text-muted small mb-0">
-                    Sponsor One has been a key supporter of our mission and
-                    growth.
-                  </p>
-                </div>
-              </div>
-            </Col>
+        {/* Heading */}
+        <div className="text-center mb-5">
+          <Badge bg="success" className="mb-2">
+            OUR SUPPORTERS
+          </Badge>
 
-            <Col xs={12} md={4}>
-              <div
-                className="d-flex justify-content-center align-items-center"
-                style={{ height: "100%" }}
-              >
-                <div
-                  className="float-horizontal"
-                  style={{
-                    padding: "20px",
-                    borderRadius: "12px",
-                    background: "#fff",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.06)",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <img
-                    src="/hewad.png"
-                    alt="Hewad Market"
-                    width={190}
-                    height={190}
-                    className="mb-3"
-                    style={{
-                      objectFit: "contain",
-                      display: "block",
-                      margin: "0 auto",
-                    }}
-                    onClick={() => {
-                      window.open("https://www.hewadmarket.fi/", "_blank");
-                    }}
-                  />
-                  <p className="text-muted small mb-0 text-center">
-                    Sponsor One has been a key supporter of our mission and
-                    growth.
-                  </p>
-                </div>
-              </div>
-            </Col>
-          </Row>
+          <h2 className="fw-bold">Our Sponsors</h2>
+
+          <p className="text-muted">
+            Thank you to our sponsors for supporting cricket, football and our
+            community in Tampere.
+          </p>
         </div>
+
+        {/* Sponsor Cards */}
+        <Row className="g-4 justify-content-center">
+          {sponsors.map((sponsor) => (
+            <Col sm={6} lg={4} key={sponsor.name}>
+              <Card className="official-card border-0 shadow-sm h-100">
+                <Card.Body className="text-center p-4 d-flex flex-column align-items-center">
+                  {/* Sponsor Logo */}
+                  <div
+                    className="d-flex align-items-center justify-content-center mb-3"
+                    style={{
+                      width: "150px",
+                      height: "120px",
+                      background: "#fff",
+                      borderRadius: "15px",
+                      padding: "15px",
+                    }}
+                  >
+                    <img
+                      src={sponsor.image}
+                      alt={sponsor.name}
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "100%",
+                        objectFit: "contain",
+                      }}
+                    />
+                  </div>
+
+                  {/* Sponsor Name */}
+                  <h5 className="fw-bold mb-1">{sponsor.name}</h5>
+
+                  <Badge bg="success" className="mb-3">
+                    Official Sponsor
+                  </Badge>
+
+                  {/* Description */}
+                  <p className="text-muted small mb-3">{sponsor.description}</p>
+
+                  {/* Website */}
+                  <a
+                    href={sponsor.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline-success btn-sm rounded-pill px-4 mt-auto"
+                  >
+                    Visit Website
+                  </a>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
       </Container>
-    </>
+    </section>
   );
 }

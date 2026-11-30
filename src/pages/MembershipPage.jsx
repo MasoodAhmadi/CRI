@@ -3,11 +3,9 @@ import { Col, Alert, Modal } from "react-bootstrap";
 import Accordations from "../components/accordation";
 import { ToastContainer, toast } from "react-toastify";
 import PrivacyandTerms from "../components/privacyandterms";
-import { PersonBadgeFill, Phone } from "react-bootstrap-icons";
+import { InfoCircleFill, PersonBadgeFill, Phone } from "react-bootstrap-icons";
 import { Form, Button, Container, Row } from "react-bootstrap";
 
-// const API_BASE_URL =
-// import.meta.env.VITE_BACKEND_URL || "no backend service working! ";
 export default function MembershipPage() {
   const [form, setForm] = useState({
     name: "",
@@ -154,6 +152,15 @@ export default function MembershipPage() {
         </Row>
 
         <Row className="justify-content-center">
+          <Col md={4}>
+            <div className="card p-3 text-center">
+              <h5 className="fw-bold d-flex align-items-center gap-2">
+                <InfoCircleFill className="text-success" />
+                Important Community Updates
+              </h5>
+              <Accordations />
+            </div>
+          </Col>
           <Col md={7}>
             <div className="card p-3">
               <Container className="mt-4">
@@ -329,14 +336,6 @@ export default function MembershipPage() {
                   />
                 </Modal>
               </Container>
-            </div>
-          </Col>
-          <Col md={4}>
-            <div className="card p-3 text-center">
-              <strong className="m-2 p-2">
-                Important Information – Cricket Tampere (Afghan Community)
-              </strong>
-              <Accordations />
             </div>
           </Col>
         </Row>

@@ -71,7 +71,7 @@ export default function Navbar() {
                 Home
               </NavLink>
 
-              <NavLink forwardedAs={Link} to="/#about">
+              <NavLink forwardedAs={Link} to="/aboutus">
                 About
               </NavLink>
 

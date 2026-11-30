@@ -1,6 +1,12 @@
 import React from "react";
-import { Col, Container, Row } from "react-bootstrap";
-import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa";
+import { Button, Col, Container, Row } from "react-bootstrap";
+import {
+  ArrowRight,
+  EnvelopeFill,
+  GeoAltFill,
+  TelephoneFill,
+} from "react-bootstrap-icons";
+// import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa";
 
 export default function Footer() {
   const theme = {
@@ -10,48 +16,62 @@ export default function Footer() {
     },
   };
   return (
-    <footer
-      className="text-light text-center py-4 mt-5"
-      style={{ background: theme.colors.primary }}
-    >
+    <section className="about-contact">
       <Container>
-        <Row>
-          <Col md={4} className="mb-3 mb-md-0">
-            <div className="mb-2 d-flex justify-content-center">
+        <div className="text-center text-white">
+          <h2 className="fw-bold">Together for Afghan Cricket</h2>
+          <p className="lead">
+            Supporting our players, developing our talent and building the
+            future of cricket in Afghanistan.
+          </p>
+        </div>
+
+        <Row className="g-4 mt-3 text-white justify-content-center">
+          <Col md={4}>
+            <div className="contact-item">
+              <GeoAltFill size={25} />
+              <h6 className="fw-bold mt-2">Address</h6>
+              <p className="small mb-0">
+                Kuusikkopuiston hiekkakenttä, Tampere, Finland
+              </p>
+            </div>
+          </Col>
+
+          <Col md={4}>
+            <div className="contact-item">
+              <EnvelopeFill size={25} />
+              <h6 className="fw-bold mt-2">Email</h6>
               <a
-                href="https://www.facebook.com/profile.php?id=61573336199254"
-                className="me-3"
-                style={{ color: "#3b5998" }}
-                aria-label="Facebook"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="mailto:info@afghanistansportassociation.fi"
+                className="small mb-0 text-white"
               >
-                <FaFacebook size={24} />
-              </a>
-              <a href="#" className="me-3" style={{ color: "#1DA1F2" }}>
-                <FaTwitter size={24} />
-              </a>
-              <a href="#" style={{ color: "#E1306C" }} aria-label="Instagram">
-                <FaInstagram size={24} />
+                info@afghanistansportassociation.fi
               </a>
             </div>
           </Col>
 
-          <Col md={4} className="mb-3 mb-md-0">
-            <p className="mb-0">
-              <small>
-                &copy; {new Date().getFullYear()} Copy Right Reserved
-              </small>
-            </p>
-          </Col>
-
           <Col md={4}>
-            <p className="mb-0">
-              <small>Contact: afghanistancricketassociation@gmail.com</small>
-            </p>
+            <div className="contact-item">
+              <TelephoneFill size={25} />
+              <h6 className="fw-bold mt-2">Telephone</h6>
+              <p className="mb-0">+358 (0) 404040404</p>
+            </div>
           </Col>
         </Row>
+
+        {/* <div className="text-center mt-4">
+          <Button
+            variant="light"
+            className="rounded-pill px-4 fw-semibold"
+            href="https://acb.af/en-us"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Visit Afghanistan Cricket Board
+            <ArrowRight className="ms-2" />
+          </Button>
+        </div> */}
       </Container>
-    </footer>
+    </section>
   );
 }

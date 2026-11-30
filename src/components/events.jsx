@@ -1,37 +1,77 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { image3 } from "../utils/links";
-import { Link } from "react-router-dom";
-import { dummyEvents } from "../data/dummyData";
+import { Link, useNavigate } from "react-router-dom";
 import {
-  ArrowRight,
-  Calendar2CheckFill,
   ClockHistory,
   TrophyFill,
+  ArrowRight,
+  Calendar2CheckFill,
 } from "react-bootstrap-icons";
-import { Container, Row, Col, Card, Button, Badge } from "react-bootstrap";
+import {
+  Container,
+  Row,
+  Col,
+  Card,
+  Button,
+  Badge,
+  Spinner,
+  Alert,
+} from "react-bootstrap";
+
+const API_BASE_URL =
+  import.meta.env.VITE_BACKEND_URL || "no backend service working!";
 
 export default function Events() {
-  const currentYear = new Date().getFullYear();
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const upcomingEvents = dummyEvents.filter((event) => {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_BASE_URL}/api/events`);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch events.");
+        }
+
+        const result = await response.json();
+
+        // Supports both { success, data } and direct array responses
+        const eventData = Array.isArray(result) ? result : result.data;
+
+        setEvents(Array.isArray(eventData) ? eventData : []);
+      } catch (err) {
+        console.error("Error fetching events:", err);
+        setError("Unable to load events. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvents();
+  }, []);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const upcomingEvents = events.filter((event) => {
     const eventDate = new Date(event.date);
-    return (
-      !isNaN(eventDate.getTime()) &&
-      eventDate.getTime() >= new Date().setHours(0, 0, 0, 0) &&
-      eventDate.getFullYear() === 2027
-    );
+    return !isNaN(eventDate.getTime()) && eventDate >= today;
   });
 
-  const pastEvents = dummyEvents.filter((event) => {
+  const pastEvents = events.filter((event) => {
     const eventDate = new Date(event.date);
-    return (
-      !isNaN(eventDate.getTime()) &&
-      eventDate < new Date(new Date().setHours(0, 0, 0, 0))
-    );
+    return !isNaN(eventDate.getTime()) && eventDate < today;
   });
 
   const EventCard = ({ event, upcoming }) => (
-    <Col lg={6} md={6} sm={12} className="mb-3" key={event.id}>
+    <Col lg={6} md={6} sm={12} className="mb-3">
       <Card
         className="h-100 border-0 shadow-sm"
         style={{
@@ -55,7 +95,7 @@ export default function Events() {
 
             <small className="text-muted">
               <Calendar2CheckFill className="me-1" />
-              {event.date}
+              {new Date(event.date).toLocaleDateString()}
             </small>
           </div>
 
@@ -70,11 +110,14 @@ export default function Events() {
               }}
             >
               <img
-                src="/logo.png"
+                src="/123.png"
                 alt="Event logo"
                 width={50}
                 height={50}
-                style={{ objectFit: "contain" }}
+                style={{
+                  objectFit: "contain",
+                  filter: upcoming ? "none" : "grayscale(100%)",
+                }}
               />
             </div>
 
@@ -109,8 +152,8 @@ export default function Events() {
             <Button
               variant={upcoming ? "success" : "outline-secondary"}
               className="rounded-pill px-4"
-              as={Link}
-              to={`/events/${event.id}`}
+              // as={Link}
+              onClick={() => navigate(`/events/${event._id}`)}
             >
               Read More <ArrowRight className="ms-1" />
             </Button>
@@ -140,87 +183,95 @@ export default function Events() {
 
           <h1 className="fw-bold display-5 mb-3">Discover Our Events</h1>
 
-          <p className="lead mb-0" style={{ maxWidth: "" }}>
+          <p className="lead mb-0">
             Explore upcoming tournaments, exciting competitions and memorable
             events from previous years.
           </p>
         </Container>
       </div>
-      <section
-        className="mb-5 mt-5 p-4"
-        style={{
-          borderRadius: "20px",
-        }}
-      >
-        <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
-          <div>
-            <div className="d-flex align-items-center gap-2 mb-2">
-              <Calendar2CheckFill size={25} className="text-success" />
-              <h2 className="fw-bold mb-0">Upcoming Events</h2>
+
+      {loading ? (
+        <div className="text-center py-5">
+          <Spinner animation="border" variant="success" />
+          <p className="text-muted mt-3">Loading events...</p>
+        </div>
+      ) : error ? (
+        <Alert variant="danger" className="m-4 text-center">
+          {error}
+        </Alert>
+      ) : (
+        <>
+          {/* Upcoming Events */}
+          <section className="mb-5 mt-5 p-4" style={{ borderRadius: "20px" }}>
+            <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
+              <div>
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <Calendar2CheckFill size={25} className="text-success" />
+                  <h2 className="fw-bold mb-0">Upcoming Events</h2>
+                </div>
+              </div>
+
+              <Badge bg="success" className="px-3 py-2">
+                {upcomingEvents.length} Events · 2027
+              </Badge>
             </div>
 
-            {/* <p className="text-muted mb-0">Events scheduled for 2027</p> */}
-          </div>
+            {upcomingEvents.length > 0 ? (
+              <Row className="g-3">
+                {upcomingEvents.map((event) => (
+                  <EventCard event={event} upcoming={true} key={event.id} />
+                ))}
+              </Row>
+            ) : (
+              <div className="bg-light rounded-4 p-5 text-center">
+                <Calendar2CheckFill size={45} className="text-success mb-3" />
+                <h5 className="fw-bold">2027 Events Coming Soon</h5>
+                <p className="text-muted mb-0">
+                  Stay tuned! Upcoming event announcements will appear here.
+                </p>
+              </div>
+            )}
+          </section>
 
-          <Badge bg="success" className="px-3 py-2">
-            {upcomingEvents.length} Events · 2027
-          </Badge>
-        </div>
+          <hr className="my-5" />
 
-        {upcomingEvents.length > 0 ? (
-          <Row className="g-3">
-            {upcomingEvents.map((event) => (
-              <EventCard event={event} upcoming={true} key={event.id} />
-            ))}
-          </Row>
-        ) : (
-          <div className="bg-light rounded-4 p-5 text-center">
-            <Calendar2CheckFill size={45} className="text-success mb-3" />
-            <h5 className="fw-bold">2027 Events Coming Soon</h5>
-            <p className="text-muted mb-0">
-              Stay tuned! Upcoming event announcements will appear here.
-            </p>
-          </div>
-        )}
-      </section>
+          {/* Past Events */}
+          <section className="mb-5 mt-5 p-4">
+            <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
+              <div>
+                <div className="d-flex align-items-center gap-2 mb-2">
+                  <ClockHistory size={25} className="text-secondary" />
+                  <h2 className="fw-bold mb-0">Past Events</h2>
+                </div>
 
-      <hr className="my-5" />
+                <p className="text-muted mb-0">
+                  Highlights and memories from previous events
+                </p>
+              </div>
 
-      {/* Past Events */}
-      <section className="mb-5 mt-5 p-4">
-        <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
-          <div>
-            <div className="d-flex align-items-center gap-2 mb-2">
-              <ClockHistory size={25} className="text-secondary" />
-              <h2 className="fw-bold mb-0">Past Events</h2>
+              <Badge bg="secondary" className="px-3 py-2">
+                {pastEvents.length} Completed Events
+              </Badge>
             </div>
 
-            <p className="text-muted mb-0">
-              Highlights and memories from previous events
-            </p>
-          </div>
-
-          <Badge bg="secondary" className="px-3 py-2">
-            {pastEvents.length} Completed Events
-          </Badge>
-        </div>
-
-        {pastEvents.length > 0 ? (
-          <Row className="g-3">
-            {pastEvents.map((event) => (
-              <EventCard event={event} upcoming={false} key={event.id} />
-            ))}
-          </Row>
-        ) : (
-          <div className="bg-light rounded-4 p-5 text-center">
-            <ClockHistory size={40} className="text-secondary mb-3" />
-            <h5 className="fw-bold">No Past Events Yet</h5>
-            <p className="text-muted mb-0">
-              Completed events will be displayed here.
-            </p>
-          </div>
-        )}
-      </section>
+            {pastEvents.length > 0 ? (
+              <Row className="g-3">
+                {pastEvents.map((event) => (
+                  <EventCard event={event} upcoming={false} key={event.id} />
+                ))}
+              </Row>
+            ) : (
+              <div className="bg-light rounded-4 p-5 text-center">
+                <ClockHistory size={40} className="text-secondary mb-3" />
+                <h5 className="fw-bold">No Past Events Yet</h5>
+                <p className="text-muted mb-0">
+                  Completed events will be displayed here.
+                </p>
+              </div>
+            )}
+          </section>
+        </>
+      )}
     </Container>
   );
 }

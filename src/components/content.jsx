@@ -176,17 +176,17 @@ export default function Content() {
         )}
       </section>
 
-      {/* Explore */}
-
       {/* Explore Section */}
       <section className="mt-5 py-4">
-        {/* Heading */}
         <div className="text-center mb-4">
-          <h3 className="fw-bold mb-2">Explore</h3>
+          <h3 className="fw-bold mb-2">
+            <Badge bg="success" className="mb-2">
+              Explore
+            </Badge>
+          </h3>
           <p className="text-muted mb-0">Explore events, teams and matches</p>
         </div>
 
-        {/* Navigation Cards */}
         <Row className="g-4 justify-content-center">
           {exploreItems.map((item) => (
             <Col xs={6} md={4} lg={3} key={item.title}>
@@ -225,13 +225,10 @@ export default function Content() {
                     {React.cloneElement(item.icon, { size: 35 })}
                   </div>
 
-                  {/* Heading */}
                   <h5 className="fw-bold mb-2">{item.title}</h5>
 
-                  {/* Description */}
                   <p className="text-muted small mb-0">{item.description}</p>
 
-                  {/* Navigation indicator */}
                   <div className="mt-3 text-success">
                     <ArrowRight size={20} />
                   </div>

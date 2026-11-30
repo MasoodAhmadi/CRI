@@ -26,7 +26,7 @@ export default function ScrollToTop() {
               bottom: "30px",
               right: "30px",
               zIndex: 1000,
-              background: "linear-gradient(135deg, #12b638, #12b638)",
+              background: "linear-gradient(135deg, #075b35, #198754)",
               color: "#fff",
               border: "none",
               padding: "14px",

@@ -5,11 +5,12 @@ import { Card, Nav, Navbar } from "react-bootstrap"
 /* TOP BRAND BAR */
 export const BrandBar = styled.div`
   width: 100%;
-  background: ${({ theme }) => theme.colors.primary};
+  background: linear-gradient(120deg, #075b35, #198754);
+
 
   /* force same height as main navbar */
   padding: 0.75rem 1rem;
-  height: 3.5rem;          /* fixed height roughly equals navbar (padding + link font-size) */
+  height: 3.5rem;         
   display: flex;
   align-items: center;
 
@@ -52,12 +53,12 @@ export const StyledNavDropdown = styled(NavDropdown)`
   .dropdown-toggle:focus,
   &.show .dropdown-toggle {
     color: #fff !important;
-    background: rgba(255, 255, 255, 0.15) !important;
+    background:linear-gradient(120deg, #075b35, #198754) !important;
     border-color: #fff !important;
   }
 
   .dropdown-menu {
-    background: #548f3f;
+    background: linear-gradient(120deg, #075b35, #198754);
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 6px;
     padding: 6px;

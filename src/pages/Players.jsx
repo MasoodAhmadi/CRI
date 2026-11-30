@@ -51,39 +51,75 @@ const PlayersPage = () => {
   }, []);
 
   return (
-    <SquadContainer>
-      <SquadHeader>
-        <div>
-          <h1>Our Cricket Squad</h1>
-          <p>Meet the players representing our team.</p>
-        </div>
+    <>
+      <SquadContainer>
+        <SquadHeader>
+          <div>
+            <h1>Our Cricket Squad</h1>
+            <p>Meet the players representing our team.</p>
+          </div>
 
-        <SquadCount>{players.length} Players</SquadCount>
-      </SquadHeader>
+          <SquadCount>{players.length} Players</SquadCount>
+        </SquadHeader>
 
-      {loading ? (
-        <p>Loading players...</p>
-      ) : error ? (
-        <p>{error}</p>
-      ) : players.length === 0 ? (
-        <p>No approved players found.</p>
-      ) : (
-        <PlayersGrid>
-          {players.map((player) => (
-            <PlayerCard
-              key={player._id}
-              player={player}
-              onClick={() => setSelectedPlayer(player)}
-            />
-          ))}
-        </PlayersGrid>
-      )}
+        {loading ? (
+          <p>Loading players...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : players.length === 0 ? (
+          <p>No approved players found.</p>
+        ) : (
+          <PlayersGrid>
+            {players.map((player) => (
+              <PlayerCard
+                key={player._id}
+                player={player}
+                onClick={() => setSelectedPlayer(player)}
+              />
+            ))}
+          </PlayersGrid>
+        )}
 
-      <PlayerModal
-        player={selectedPlayer}
-        onClose={() => setSelectedPlayer(null)}
-      />
-    </SquadContainer>
+        <PlayerModal
+          player={selectedPlayer}
+          onClose={() => setSelectedPlayer(null)}
+        />
+      </SquadContainer>
+      <hr className="my-5" />
+      <SquadContainer>
+        <SquadHeader>
+          <div>
+            <h1>Our Football Squad</h1>
+            <p>Meet the players representing our team.</p>
+          </div>
+
+          <SquadCount>{players.length} Players</SquadCount>
+        </SquadHeader>
+
+        {loading ? (
+          <p>Loading players...</p>
+        ) : error ? (
+          <p>{error}</p>
+        ) : players.length === 0 ? (
+          <p>No approved players found.</p>
+        ) : (
+          <PlayersGrid>
+            {players.map((player) => (
+              <PlayerCard
+                key={player._id}
+                player={player}
+                onClick={() => setSelectedPlayer(player)}
+              />
+            ))}
+          </PlayersGrid>
+        )}
+
+        <PlayerModal
+          player={selectedPlayer}
+          onClose={() => setSelectedPlayer(null)}
+        />
+      </SquadContainer>
+    </>
   );
 };
 

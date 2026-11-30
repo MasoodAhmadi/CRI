@@ -19,13 +19,17 @@ export default function AboutUs() {
             </Col>
             <Col xs={6} className="about-column">
               <div className="about-text">
-                <h2 className="fw-bold text-dark mb-3">About Us</h2>
+                <h2 className="fw-bold text-dark mb-3">
+                  AFGHANISTAN SPORTS ASSOCIATION
+                </h2>
+                <h5 className="text-success mb-3">Tampere, Finland</h5>
 
                 <p className="text-bold mb-3 text-muted">
-                  The Afghanistan Cricket Association in Tampere, Finland brings
-                  Afghan cricket players and fans together through matches,
-                  training, and community events. We support young talent and
-                  promote Afghan cricket culture in Finland.
+                  The Afghanistan Sports Association in Tampere, Finland, is a
+                  community-driven organization run by Afghans living in
+                  Tampere. We bring people together through cricket and
+                  football, promoting teamwork, friendship, healthy living and
+                  Afghan sporting culture while encouraging young talent.
                 </p>
 
                 <ListGroup variant="flush">
@@ -40,9 +44,20 @@ export default function AboutUs() {
                   </ListGroup.Item>
 
                   <ListGroup.Item>
-                    🌐 Growing Afghan cricket in Finland.
+                    🌐 Workout activities in Finland.
                   </ListGroup.Item>
                 </ListGroup>
+                {/* <h5 className="fw-bold mt-4 mb-3">Our Sports</h5> */}
+
+                <p>
+                  <strong>🏏 Cricket:</strong> Matches, training sessions,
+                  tournaments and community cricket activities.
+                </p>
+
+                <p>
+                  <strong>⚽ Football:</strong> Friendly matches, competitions
+                  and opportunities for players.
+                </p>
               </div>
             </Col>
           </Row>

@@ -3,10 +3,10 @@ import { Accordion } from "react-bootstrap";
 
 function Accordations() {
   return (
-    <Accordion defaultActiveKey="0">
+    <Accordion defaultActiveKey="">
       <Accordion.Item eventKey="0">
         <Accordion.Header>English</Accordion.Header>
-        <Accordion.Body className="text-end">
+        <Accordion.Body className="text-start">
           <p>
             Greetings and best wishes to all respected members of our Afghan
             cricket community in Tampere. May Allah grant everyone good health,
@@ -86,7 +86,7 @@ function Accordations() {
       </Accordion.Item>
       <Accordion.Item eventKey="2">
         <Accordion.Header>Pashtu</Accordion.Header>
-        <Accordion.Body className="text-start">
+        <Accordion.Body className="text-end">
           <p>
             ټمپیرې د افغان کرکټ ټولنې ټولو درنو غړو ته سلامونه او نېکې هیلې
             وړاندې کوو. الله تعالی دې ټولو ته روغتیا، بریا او یووالی په نصیب

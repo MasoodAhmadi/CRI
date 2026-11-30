@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import BreadCrump from "../../components/breadCrump";
 import { Container, Row, Col, Card } from "react-bootstrap";
+
+import { toast } from "react-toastify";
 import { Button, Form, Spinner, Modal } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
 
@@ -10,6 +12,8 @@ const API_BASE_URL =
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -78,36 +82,63 @@ export default function EventsPage() {
   // ================= OPEN EDIT =================
   const openEdit = (event) => {
     setEditingId(event._id);
-    setForm(event);
+
+    setForm({
+      ...event,
+      date: event.date ? new Date(event.date).toISOString().slice(0, 10) : "",
+    });
+
     setShowModal(true);
   };
 
   // ================= SUBMIT (CREATE / UPDATE) =================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     const token = localStorage.getItem("token");
+    const isEditing = Boolean(editingId);
 
-    const method = editingId ? "PATCH" : "POST";
-    const url = editingId
+    const method = isEditing ? "PATCH" : "POST";
+    const url = isEditing
       ? `${API_BASE_URL}/api/events/${editingId}`
       : `${API_BASE_URL}/api/events`;
 
-    const res = await fetch(url, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(form),
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(form),
+      });
 
-    if (res.ok) {
-      fetchEvents();
-      setShowModal(false);
-    } else {
       const data = await res.json();
-      alert(data.message || "Error saving event");
+
+      if (!res.ok) {
+        throw new Error(data.message || "Error saving event");
+      }
+
+      await fetchEvents();
+      setShowModal(false);
+
+      toast.success(
+        isEditing
+          ? "Event updated successfully!"
+          : "Event created successfully!",
+        {
+          position: "bottom-left",
+          autoClose: 3000,
+        },
+      );
+    } catch (error) {
+      console.error("Error saving event:", error);
+
+      toast.error(error.message || "Something went wrong!", {
+        position: "bottom-left",
+        autoClose: 3000,
+      });
     }
   };
 
@@ -183,7 +214,7 @@ export default function EventsPage() {
             show={showModal}
             onHide={() => setShowModal(false)}
             size="lg"
-            cenered
+            centered
           >
             <EventManagement
               editingId={editingId}
