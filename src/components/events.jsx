@@ -18,6 +18,7 @@ import {
   Alert,
 } from "react-bootstrap";
 import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
+import useWindowSize from "../utils/useWindowsSize";
 
 const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL || "no backend service working!";
@@ -26,8 +27,10 @@ export default function Events() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const { width } = useWindowSize();
   const navigate = useNavigate();
+
+  const isMobile = width <= 430;
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -118,6 +121,7 @@ Discover more about this event: ${eventUrl}`;
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 2);
 
+  console.log("pastEvents:", pastEvents);
   const EventCard = ({ event, upcoming }) => (
     <Col lg={6} md={6} sm={12} className="mb-3">
       <Card
@@ -199,42 +203,61 @@ Discover more about this event: ${eventUrl}`;
               )}
             </small>
 
-            <div className="d-flex align-items-center gap-2 flex-wrap">
-              <small className="fw-semibold text-muted me-1">Share:</small>
+            <div
+              className="d-flex align-items-center flex-wrap social-share-group"
+              style={{
+                gap: isMobile ? "4px" : "8px",
+              }}
+            >
+              <small
+                className="fw-semibold text-muted share-label"
+                style={{
+                  fontSize: isMobile ? "10px" : "13px",
+                }}
+              >
+                Share:
+              </small>
 
               <Button
                 variant="light"
-                size="sm"
                 className="social-share whatsapp-share"
-                title="Share on WhatsApp"
+                style={{
+                  width: isMobile ? "34px" : "20px",
+                  height: isMobile ? "34px" : "20px",
+                }}
                 onClick={() => handleShare(event, "whatsapp")}
               >
-                <Whatsapp size={19} />
+                <Whatsapp size={isMobile ? 13 : 18} />
               </Button>
 
               <Button
                 variant="light"
-                size="sm"
                 className="social-share facebook-share"
-                title="Share on Facebook"
+                style={{
+                  width: isMobile ? "25px" : "34px",
+                  height: isMobile ? "25px" : "34px",
+                }}
                 onClick={() => handleShare(event, "facebook")}
               >
-                <Facebook size={19} />
+                <Facebook size={isMobile ? 13 : 18} />
               </Button>
 
               <Button
                 variant="light"
-                size="sm"
                 className="social-share instagram-share"
-                title="Share using your device's sharing menu"
+                style={{
+                  width: isMobile ? "25px" : "34px",
+                  height: isMobile ? "25px" : "34px",
+                }}
                 onClick={() => handleShare(event, "instagram")}
               >
-                <Instagram size={19} />
+                <Instagram size={isMobile ? 13 : 18} />
               </Button>
             </div>
+
             <Button
               variant={upcoming ? "success" : "outline-secondary"}
-              className="rounded-pill px-4"
+              className="rounded-pill px-3 read-more-btn"
               // as={Link}
               onClick={() => navigate(`/events/${event._id}`)}
             >

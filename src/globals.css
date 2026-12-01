@@ -521,14 +521,25 @@ footer {
 /* share facebook, instagram, whatsapp */
 
 .social-share {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  padding: 0;
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: none;
-  transition: all 0.25s ease;
+  border-radius: 50%;
+}
+
+.social-share-group {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.event-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .whatsapp-share {
