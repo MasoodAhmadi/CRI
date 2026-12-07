@@ -70,9 +70,8 @@ export default function Navbar() {
               <NavLink forwardedAs={Link} to="/">
                 Home
               </NavLink>
-
-              <NavLink forwardedAs={Link} to="/aboutus">
-                About
+              <NavLink forwardedAs={Link} to="/shpageeza-fi">
+                Shapeeza - FI
               </NavLink>
 
               <NavLink forwardedAs={Link} to="/events">
@@ -100,6 +99,9 @@ export default function Navbar() {
                   Shpageeza - FI
                 </NavLink>
               </StyledNavDropdown>
+              <NavLink forwardedAs={Link} to="/aboutus">
+                About
+              </NavLink>
               {/* 
               <NavLink forwardedAs={Link} to="/membership">
                 Membership

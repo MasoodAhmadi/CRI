@@ -32,7 +32,7 @@ export default function AboutUs() {
                   Afghan sporting culture while encouraging young talent.
                 </p>
 
-                <ListGroup variant="flush">
+                {/* <ListGroup variant="flush">
                   <ListGroup.Item>
                     ✅ Discipline on and off the field.
                   </ListGroup.Item>
@@ -46,7 +46,7 @@ export default function AboutUs() {
                   <ListGroup.Item>
                     🌐 Workout activities in Finland.
                   </ListGroup.Item>
-                </ListGroup>
+                </ListGroup> */}
                 {/* <h5 className="fw-bold mt-4 mb-3">Our Sports</h5> */}
 
                 <p>

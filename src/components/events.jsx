@@ -224,6 +224,7 @@ Discover more about this event: ${eventUrl}`;
                 style={{
                   width: isMobile ? "34px" : "20px",
                   height: isMobile ? "34px" : "20px",
+                  background: "transparent",
                 }}
                 onClick={() => handleShare(event, "whatsapp")}
               >
@@ -234,8 +235,9 @@ Discover more about this event: ${eventUrl}`;
                 variant="light"
                 className="social-share facebook-share"
                 style={{
-                  width: isMobile ? "25px" : "34px",
-                  height: isMobile ? "25px" : "34px",
+                  width: isMobile ? "34px" : "20px",
+                  height: isMobile ? "34px" : "20px",
+                  background: "transparent",
                 }}
                 onClick={() => handleShare(event, "facebook")}
               >
@@ -246,8 +248,9 @@ Discover more about this event: ${eventUrl}`;
                 variant="light"
                 className="social-share instagram-share"
                 style={{
-                  width: isMobile ? "25px" : "34px",
-                  height: isMobile ? "25px" : "34px",
+                  width: isMobile ? "34px" : "20px",
+                  height: isMobile ? "34px" : "20px",
+                  background: "transparent",
                 }}
                 onClick={() => handleShare(event, "instagram")}
               >
