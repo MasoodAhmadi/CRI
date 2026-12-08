@@ -7,15 +7,78 @@ import { Receipt, ArrowRight } from "react-bootstrap-icons";
 import { Calendar2CheckFill, PeopleFill } from "react-bootstrap-icons";
 import { Container, Card as BootstrapCard, Badge } from "react-bootstrap";
 
-const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL || "no backend service working!";
-
 export default function Content() {
   const navigate = useNavigate();
 
   const [matches, setMatches] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
+    /\/$/,
+    "",
+  );
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const fetchWithRetry = async (url, signal, attempts = 3) => {
+    let lastError;
+
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (signal.aborted) {
+        throw new DOMException("Request aborted", "AbortError");
+      }
+
+      try {
+        if (!API_BASE_URL) {
+          throw new Error("Backend URL is not configured.");
+        }
+
+        const response = await fetch(url, {
+          signal,
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+
+          const error = new Error(
+            data.message || `Matches API failed: ${response.status}`,
+          );
+
+          // Retry only temporary server errors.
+          if (response.status < 500 || attempt === attempts - 1) {
+            throw error;
+          }
+
+          lastError = error;
+        } else {
+          return await response.json();
+        }
+      } catch (error) {
+        if (signal.aborted || error.name === "AbortError") {
+          throw error;
+        }
+
+        lastError = error;
+
+        if (
+          error.message === "Backend URL is not configured." ||
+          error.message.startsWith("Matches API failed: 4")
+        ) {
+          throw error;
+        }
+
+        if (attempt === attempts - 1) {
+          throw error;
+        }
+      }
+
+      await sleep(1000 * (attempt + 1));
+    }
+
+    throw lastError || new Error("Unable to load matches.");
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -25,27 +88,27 @@ export default function Content() {
         setLoading(true);
         setError("");
 
-        const res = await fetch(`${API_BASE_URL}/api/matches`, {
-          signal: controller.signal,
-        });
+        const response = await fetchWithRetry(
+          `${API_BASE_URL}/api/matches`,
+          controller.signal,
+        );
 
-        if (!res.ok) {
-          throw new Error(`Matches API failed: ${res.status}`);
-        }
-
-        const response = await res.json();
         const matchData = Array.isArray(response) ? response : response.data;
 
         if (!Array.isArray(matchData)) {
-          throw new Error("Invalid matches API response");
+          throw new Error("Invalid matches API response.");
         }
 
-        setMatches(matchData.slice(0, 3));
+        if (!controller.signal.aborted) {
+          setMatches(matchData.slice(0, 3));
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
-          console.error(err);
-          setError("Unable to load latest matches.");
-          setMatches([]);
+          console.error("Matches fetching error:", err);
+
+          if (!controller.signal.aborted) {
+            setError("Unable to load latest matches. Please try again later.");
+          }
         }
       } finally {
         if (!controller.signal.aborted) {
