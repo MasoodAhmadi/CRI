@@ -19,6 +19,7 @@ import DashboardPlayers from "./pages/dashboard/DashboardPlayers";
 import EventDetails from "./pages/EventDetails";
 import EventRegistration from "./pages/EventRegistration";
 import DashboardTeams from "./pages/dashboard/DashboardTeams";
+import TeamsPage from "./pages/TeamPage";
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/players" element={<PlayersPage />} />
           <Route path="/shpageeza-fi" element={<ShpageezaFI />} />
           <Route path="/aboutus" element={<AboutUsPage />} />
+          <Route path="/teams" element={<TeamsPage />} />
 
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dashboard/events" element={<DashboardEvents />} />
