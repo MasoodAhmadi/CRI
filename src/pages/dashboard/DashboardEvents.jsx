@@ -1,44 +1,71 @@
 import React, { useEffect, useState } from "react";
 import BreadCrump from "../../components/breadCrump";
 import { Container, Row, Col, Card } from "react-bootstrap";
-
 import { toast } from "react-toastify";
-import { Button, Form, Spinner, Modal } from "react-bootstrap";
+import { Button, Spinner, Modal } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
 
-const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL || "no backend service working!";
+const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
+  /\/$/,
+  "",
+);
+
+const initialForm = {
+  title: "",
+  description: "",
+  date: "",
+  endDate: "",
+  startTime: "",
+  endTime: "",
+  eventType: "tournament",
+  status: "upcoming",
+  approvalStatus: "Pending",
+  registrationStatus: "closed",
+  registrationOpensAt: "",
+  registrationClosesAt: "",
+  year: new Date().getFullYear(),
+  maxParticipants: 22,
+  isPublic: true,
+  location: {
+    name: "",
+    address: "",
+    city: "",
+  },
+};
+
+const formatDateInput = (date) => {
+  if (!date) return "";
+
+  const parsedDate = new Date(date);
+
+  return Number.isNaN(parsedDate.getTime())
+    ? ""
+    : parsedDate.toISOString().slice(0, 10);
+};
 
 export default function EventsPage() {
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [showToast, setShowToast] = useState(false);
-  const [toastMessage, setToastMessage] = useState("");
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
-  const [form, setForm] = useState({
-    title: "",
-    description: "",
-    date: "",
-    startTime: "",
-    endTime: "",
-    location: {
-      name: "",
-      address: "",
-      city: "",
-    },
-  });
+  const [form, setForm] = useState(initialForm);
 
-  // ================= FETCH EVENTS =================
+  // FETCH EVENTS
   const fetchEvents = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/events`);
       const data = await res.json();
-      if (res.ok) setEvents(data);
-    } catch (err) {
-      console.error(err);
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to fetch events.");
+      }
+
+      setEvents(Array.isArray(data) ? data : data.data || []);
+    } catch (error) {
+      console.error("Fetch events error:", error);
+      toast.error(error.message || "Unable to load events.");
     } finally {
       setLoading(false);
     }
@@ -48,51 +75,72 @@ export default function EventsPage() {
     fetchEvents();
   }, []);
 
-  // ================= HANDLE INPUT =================
+  // HANDLE INPUTS
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value, type, checked } = e.target;
 
-    if (name in form.location) {
+    const fieldValue = type === "checkbox" ? checked : value;
+
+    if (name.startsWith("location.")) {
+      const locationField = name.split(".")[1];
+
       setForm((prev) => ({
         ...prev,
         location: {
           ...prev.location,
-          [name]: value,
+          [locationField]: fieldValue,
         },
       }));
-    } else {
-      setForm((prev) => ({ ...prev, [name]: value }));
+
+      return;
     }
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: fieldValue,
+    }));
   };
 
-  // ================= OPEN CREATE =================
+  // OPEN CREATE
   const openCreate = () => {
     setEditingId(null);
     setForm({
-      title: "",
-      description: "",
-      date: "",
-      startTime: "",
-      endTime: "",
-      location: { name: "", address: "", city: "" },
+      ...initialForm,
+      location: { ...initialForm.location },
     });
     setShowModal(true);
   };
 
-  // ================= OPEN EDIT =================
+  // OPEN EDIT
   const openEdit = (event) => {
     setEditingId(event._id);
 
     setForm({
+      ...initialForm,
       ...event,
-      date: event.date ? new Date(event.date).toISOString().slice(0, 10) : "",
+
+      date: formatDateInput(event.date),
+      endDate: formatDateInput(event.endDate),
+
+      registrationOpensAt: formatDateInput(event.registrationOpensAt),
+
+      registrationClosesAt: formatDateInput(event.registrationClosesAt),
+
+      location: {
+        ...initialForm.location,
+        ...(event.location || {}),
+      },
+
+      // Support older events that don't have approvalStatus yet
+      approvalStatus: event.approvalStatus || "Pending",
+      registrationStatus: event.registrationStatus || "closed",
+      status: event.status || "upcoming",
     });
 
     setShowModal(true);
   };
 
-  // ================= SUBMIT (CREATE / UPDATE) =================
-
+  // CREATE / UPDATE
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -100,24 +148,37 @@ export default function EventsPage() {
     const isEditing = Boolean(editingId);
 
     const method = isEditing ? "PATCH" : "POST";
+
     const url = isEditing
       ? `${API_BASE_URL}/api/events/${editingId}`
       : `${API_BASE_URL}/api/events`;
 
     try {
+      const payload = {
+        ...form,
+        year: Number(form.year),
+        maxParticipants: Number(form.maxParticipants),
+        date: form.date,
+        endDate: form.endDate || null,
+        registrationOpensAt: form.registrationOpensAt || null,
+        registrationClosesAt: form.registrationClosesAt || null,
+      };
+
       const res = await fetch(url, {
         method,
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          ...(token && {
+            Authorization: `Bearer ${token}`,
+          }),
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Error saving event");
+        throw new Error(data.message || "Error saving event.");
       }
 
       await fetchEvents();
@@ -142,16 +203,35 @@ export default function EventsPage() {
     }
   };
 
-  // ================= DELETE EVENT =================
+  // DELETE EVENT
   const deleteEvent = async (id) => {
-    if (!confirm("Are you sure you want to delete this event?")) return;
+    if (!window.confirm("Are you sure you want to delete this event?")) {
+      return;
+    }
 
-    const res = await fetch(`${API_BASE_URL}/api/events/${id}`, {
-      method: "DELETE",
-    });
+    try {
+      const token = localStorage.getItem("token");
 
-    if (res.ok) {
-      setEvents((prev) => prev.filter((e) => e._id !== id));
+      const res = await fetch(`${API_BASE_URL}/api/events/${id}`, {
+        method: "DELETE",
+        headers: {
+          ...(token && {
+            Authorization: `Bearer ${token}`,
+          }),
+        },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to delete event.");
+      }
+
+      setEvents((prev) => prev.filter((event) => event._id !== id));
+
+      toast.success("Event deleted successfully!");
+    } catch (error) {
+      toast.error(error.message || "Unable to delete event.");
     }
   };
 
@@ -164,68 +244,85 @@ export default function EventsPage() {
   }
 
   return (
-    <>
+    <Container className="py-4">
+      <BreadCrump />
+
       <Container className="py-4">
-        <BreadCrump />
-        <Container className="py-4">
-          <div className="d-flex justify-content-between mb-3">
-            <h2>Event Management</h2>
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h2>Event Management</h2>
 
-            <Button onClick={openCreate}>+ Create Event</Button>
-          </div>
-          <Row>
-            {events.map((event) => (
-              <Col md={4} key={event._id}>
-                <Card className="mb-3 shadow-sm">
-                  <Card.Body>
-                    <Card.Title>{event.title}</Card.Title>
+          <Button onClick={openCreate}>+ Create Event</Button>
+        </div>
 
-                    <Card.Text>{event.description}</Card.Text>
+        <Row>
+          {events.map((event) => (
+            <Col md={4} key={event._id}>
+              <Card className="mb-3 shadow-sm">
+                <Card.Body>
+                  <Card.Title>{event.title}</Card.Title>
 
-                    <p>
-                      📍 {event.location?.name}, {event.location?.city}
-                    </p>
+                  <Card.Text>{event.description}</Card.Text>
 
-                    <p>📅 {new Date(event.date).toDateString()}</p>
+                  <p>
+                    📍 {event.location?.name}, {event.location?.city}
+                  </p>
 
-                    <div className="d-flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="warning"
-                        onClick={() => openEdit(event)}
-                      >
-                        Edit
-                      </Button>
+                  <p>📅 {new Date(event.date).toDateString()}</p>
 
-                      <Button
-                        size="sm"
-                        variant="danger"
-                        onClick={() => deleteEvent(event._id)}
-                      >
-                        Delete
-                      </Button>
-                    </div>
-                  </Card.Body>
-                </Card>
-              </Col>
-            ))}
-          </Row>
-          <Modal
-            show={showModal}
-            onHide={() => setShowModal(false)}
-            size="lg"
-            centered
-          >
-            <EventManagement
-              editingId={editingId}
-              form={form}
-              setForm={setForm}
-              handleChange={handleChange}
-              handleSubmit={handleSubmit}
-            />
-          </Modal>
-        </Container>
+                  <hr />
+
+                  {/* <p>
+                    <strong>Approval:</strong>{" "}
+                    {event.approvalStatus || "Pending"}
+                  </p> */}
+
+                  <p>
+                    <strong>Event status:</strong> {event.status}
+                  </p>
+
+                  <p>
+                    <strong>Registration:</strong>{" "}
+                    {event.registrationStatus === "open" ? "Open" : "Closed"}
+                  </p>
+
+                  <div className="d-flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="warning"
+                      onClick={() => openEdit(event)}
+                    >
+                      Edit
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      onClick={() => deleteEvent(event._id)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+
+        <Modal
+          show={showModal}
+          onHide={() => setShowModal(false)}
+          size="lg"
+          centered
+        >
+          <EventManagement
+            editingId={editingId}
+            form={form}
+            setForm={setForm}
+            handleChange={handleChange}
+            handleSubmit={handleSubmit}
+          />
+        </Modal>
       </Container>
-    </>
+    </Container>
   );
 }

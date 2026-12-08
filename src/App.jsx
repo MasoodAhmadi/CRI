@@ -19,6 +19,7 @@ import DashboardPlayers from "./pages/dashboard/DashboardPlayers";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import EventDetails from "./pages/EventDetails";
+import EventRegistration from "./pages/EventRegistration";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
           <Route path="/dashboard/users" element={<DashboardUsers />} />
           <Route path="/dashboard/players" element={<DashboardPlayers />} />
           <Route path="/events/:id" element={<EventDetails />} />
+          <Route path="/events/:id/register" element={<EventRegistration />} />
 
           <Route path="/notFound" element={<NotFound />} />
           <Route path="*" element={<NotFound />} />

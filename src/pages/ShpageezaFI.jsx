@@ -36,43 +36,127 @@ export default function ShpageezaFI() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const fetchWithRetry = async (url, signal, attempts = 3) => {
+    let lastError;
+
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (signal.aborted) {
+        throw new DOMException("Request aborted", "AbortError");
+      }
+
+      let response;
+
+      try {
+        response = await fetch(url, {
+          signal,
+          cache: "no-store",
+        });
+      } catch (error) {
+        if (signal.aborted || error.name === "AbortError") {
+          throw error;
+        }
+
+        lastError = error;
+
+        if (attempt === attempts - 1) {
+          throw lastError;
+        }
+
+        await sleep(1000 * (attempt + 1));
+        continue;
+      }
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+
+        lastError = new Error(
+          result.message || `Server error: ${response.status}`,
+        );
+
+        // Retry server errors, but don't retry client errors.
+        if (response.status < 500 || attempt === attempts - 1) {
+          throw lastError;
+        }
+
+        await sleep(1000 * (attempt + 1));
+        continue;
+      }
+
+      try {
+        return await response.json();
+      } catch (error) {
+        lastError = new Error("The server returned an invalid response.");
+
+        if (attempt === attempts - 1) {
+          throw lastError;
+        }
+
+        await sleep(1000 * (attempt + 1));
+      }
+    }
+
+    throw lastError || new Error("Unable to connect to the server.");
+  };
+
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchEvents = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const [currentResponse, pastResponse] = await Promise.all([
-          fetch(`${API_URL}/api/events/tournaments/current`),
-          fetch(`${API_URL}/api/events/tournaments/past`),
+        const [currentData, pastData] = await Promise.all([
+          fetchWithRetry(
+            `${API_URL}/api/events/tournaments/current`,
+            controller.signal,
+          ),
+          fetchWithRetry(
+            `${API_URL}/api/events/tournaments/past`,
+            controller.signal,
+          ),
         ]);
 
-        const currentData = await currentResponse.json();
-        const pastData = await pastResponse.json();
-
-        if (!currentResponse.ok || !currentData.success) {
+        if (!currentData.success) {
           throw new Error(
-            currentData.message || "Failed to fetch current tournaments",
+            currentData.message || "Failed to fetch current tournaments.",
           );
         }
 
-        if (!pastResponse.ok || !pastData.success) {
+        if (!pastData.success) {
           throw new Error(
-            pastData.message || "Failed to fetch past tournaments",
+            pastData.message || "Failed to fetch past tournaments.",
           );
         }
+
+        if (controller.signal.aborted) return;
 
         setCurrentEvents(currentData.data || []);
         setPastEvents(pastData.data || []);
       } catch (err) {
+        if (err.name === "AbortError") return;
+
         console.error("Event fetching error:", err);
-        setError(err.message || "Unable to load tournaments.");
+
+        if (!controller.signal.aborted) {
+          setError(
+            err.message || "Unable to load tournaments. Please try again.",
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchEvents();
+
+    return () => {
+      controller.abort();
+    };
   }, []);
 
   const formatDate = (date) => {

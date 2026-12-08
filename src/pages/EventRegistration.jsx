@@ -1,0 +1,370 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+
+import {
+  Page,
+  Container,
+  Header,
+  Eyebrow,
+  Title,
+  Description,
+  EventInfo,
+  InfoItem,
+  FormCard,
+  FormTitle,
+  FormDescription,
+  Form,
+  FieldGrid,
+  Field,
+  Label,
+  Input,
+  Select,
+  SubmitButton,
+  Message,
+  Loading,
+  BackLink,
+  ClosedMessage,
+} from "../styles/eventRegistration.style";
+
+const API_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+
+const initialForm = {
+  name: "",
+  email: "",
+  phone: "",
+  city: "",
+  role: "",
+  jerseyNumber: "",
+};
+
+const formatDate = (date) => {
+  if (!date) return "Not specified";
+
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+const EventRegistration = () => {
+  const { id } = useParams();
+
+  const [event, setEvent] = useState(null);
+  const [form, setForm] = useState(initialForm);
+
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(`${API_URL}/api/events/${id}`);
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+          throw new Error(result.message || "Unable to load tournament.");
+        }
+
+        const eventData =
+          result.data?.event || result.data || result.event || result;
+
+        if (!eventData?._id) {
+          throw new Error("Tournament information was not found.");
+        }
+
+        setEvent(eventData);
+      } catch (err) {
+        setError(err.message || "Something went wrong.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (id) {
+      fetchEvent();
+    }
+  }, [id]);
+
+  const registrationOpen =
+    event?.registrationStatus === "open" &&
+    !["completed", "cancelled"].includes(event?.status);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setError("");
+    setSuccess("");
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!registrationOpen) {
+      setError("Player registration is currently closed.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setError("");
+      setSuccess("");
+
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone: form.phone.trim(),
+        city: form.city.trim(),
+        role: form.role,
+        jerseyNumber:
+          form.jerseyNumber === "" ? null : Number(form.jerseyNumber),
+      };
+
+      const response = await fetch(
+        `${API_URL}/api/events/${id}/register/player`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Player registration failed.");
+      }
+
+      setSuccess(result.message || "Your registration was successful!");
+
+      setForm(initialForm);
+    } catch (err) {
+      setError(err.message || "Unable to submit registration.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Page>
+        <Loading>Loading tournament information...</Loading>
+      </Page>
+    );
+  }
+
+  if (!event) {
+    return (
+      <Page>
+        <Container>
+          <Message type="error">{error || "Tournament not found."}</Message>
+          <BackLink href="/events">Back to events</BackLink>
+        </Container>
+      </Page>
+    );
+  }
+
+  return (
+    <Page>
+      <Container>
+        <Header>
+          <Eyebrow>SHAPGEEZA CRICKET</Eyebrow>
+
+          <Title>Player Registration</Title>
+
+          <Description>
+            Register as an individual player for the tournament. Complete the
+            form below to submit your application.
+          </Description>
+        </Header>
+
+        <EventInfo>
+          <div>
+            <Eyebrow>TOURNAMENT</Eyebrow>
+            <h2>{event.title}</h2>
+
+            <p>{event.description}</p>
+          </div>
+
+          <FieldGrid>
+            <InfoItem>
+              <span>Start date</span>
+              <strong>{formatDate(event.date)}</strong>
+            </InfoItem>
+
+            <InfoItem>
+              <span>End date</span>
+              <strong>{formatDate(event.endDate)}</strong>
+            </InfoItem>
+
+            <InfoItem>
+              <span>Location</span>
+              <strong>
+                {event.location?.name ||
+                  event.location?.city ||
+                  "Not specified"}
+              </strong>
+            </InfoItem>
+
+            <InfoItem>
+              <span>Registration</span>
+              <strong>{registrationOpen ? "Open" : "Closed"}</strong>
+            </InfoItem>
+          </FieldGrid>
+        </EventInfo>
+
+        <FormCard>
+          <FormTitle>Your information</FormTitle>
+
+          <FormDescription>
+            Enter your personal details. All fields are required except your
+            jersey number.
+          </FormDescription>
+
+          {!registrationOpen ? (
+            <ClosedMessage>
+              Registration for this tournament is currently closed.
+            </ClosedMessage>
+          ) : (
+            <Form onSubmit={handleSubmit}>
+              <FieldGrid>
+                <Field>
+                  <Label htmlFor="name">Full name *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="Enter your full name"
+                    value={form.name}
+                    onChange={handleChange}
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                  />
+                </Field>
+
+                <Field>
+                  <Label htmlFor="email">Email address *</Label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="example@email.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    autoComplete="email"
+                    maxLength={150}
+                    required
+                  />
+                </Field>
+
+                <Field>
+                  <Label htmlFor="phone">Phone number *</Label>
+                  <Input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    placeholder="+93 700 000 000"
+                    value={form.phone}
+                    onChange={handleChange}
+                    autoComplete="tel"
+                    maxLength={30}
+                    required
+                  />
+                </Field>
+
+                <Field>
+                  <Label htmlFor="city">City *</Label>
+                  <Input
+                    id="city"
+                    name="city"
+                    type="text"
+                    placeholder="Enter your city"
+                    value={form.city}
+                    onChange={handleChange}
+                    autoComplete="address-level2"
+                    maxLength={100}
+                    required
+                  />
+                </Field>
+
+                <Field>
+                  <Label htmlFor="role">Playing position *</Label>
+                  <Select
+                    id="role"
+                    name="role"
+                    value={form.role}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select your position</option>
+                    <option value="Batter">Batter</option>
+                    <option value="Bowler">Bowler</option>
+                    <option value="All-rounder">All-rounder</option>
+                    <option value="Wicketkeeper">Wicketkeeper</option>
+                  </Select>
+                </Field>
+
+                <Field>
+                  <Label htmlFor="jerseyNumber">Jersey number (optional)</Label>
+                  <Input
+                    id="jerseyNumber"
+                    name="jerseyNumber"
+                    type="number"
+                    placeholder="e.g. 18"
+                    min="1"
+                    max="999"
+                    value={form.jerseyNumber}
+                    onChange={handleChange}
+                  />
+                </Field>
+              </FieldGrid>
+
+              {error && (
+                <Message type="error" role="alert">
+                  {error}
+                </Message>
+              )}
+
+              {success && (
+                <Message type="success" role="status">
+                  {success}
+                </Message>
+              )}
+
+              <SubmitButton type="submit" disabled={submitting}>
+                {submitting
+                  ? "Submitting registration..."
+                  : "Register as a player"}
+              </SubmitButton>
+
+              <small>Your registration will be submitted for review.</small>
+            </Form>
+          )}
+
+          {error && !registrationOpen && (
+            <Message type="error" role="alert">
+              {error}
+            </Message>
+          )}
+        </FormCard>
+      </Container>
+    </Page>
+  );
+};
+
+export default EventRegistration;
