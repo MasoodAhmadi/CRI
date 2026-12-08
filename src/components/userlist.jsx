@@ -5,19 +5,15 @@ import { Button, Form, Modal, OverlayTrigger, Tooltip } from "react-bootstrap";
 const UserList = ({ user, onDelete, onToggleApprove, size }) => {
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // Open delete confirmation modal
   const handleDelete = () => setShowConfirm(true);
 
-  // Confirm delete
   const confirmDelete = () => {
-    onDelete(user._id); // Use MongoDB _id
+    onDelete(user._id);
     setShowConfirm(false);
   };
 
-  // Cancel delete
   const cancelDelete = () => setShowConfirm(false);
 
-  // Tooltip for approval
   const renderTooltip = (props) => (
     <Tooltip id="button-tooltip" {...props}>
       {user.approved
@@ -94,7 +90,6 @@ const UserList = ({ user, onDelete, onToggleApprove, size }) => {
         </td>
       </tr>
 
-      {/* Delete Confirmation Modal */}
       <Modal show={showConfirm} onHide={cancelDelete} centered>
         <Modal.Header closeButton>
           <Modal.Title>

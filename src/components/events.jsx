@@ -1,27 +1,11 @@
+import { useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
-import { image3 } from "../utils/links";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  ClockHistory,
-  TrophyFill,
-  ArrowRight,
-  Calendar2CheckFill,
-} from "react-bootstrap-icons";
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Badge,
-  Spinner,
-  Alert,
-} from "react-bootstrap";
-import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
 import useWindowSize from "../utils/useWindowsSize";
-
-// const API_BASE_URL =
-//   import.meta.env.VITE_BACKEND_URL || "no backend service working!";
+import { Container, Row, Col, Card } from "react-bootstrap";
+import { ClockHistory, TrophyFill } from "react-bootstrap-icons";
+import { Button, Badge, Spinner, Alert } from "react-bootstrap";
+import { ArrowRight, Calendar2CheckFill } from "react-bootstrap-icons";
+import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -136,7 +120,6 @@ export default function Events() {
     return () => controller.abort();
   }, []);
 
-  // share event function
   const handleShare = async (event, platform) => {
     const eventUrl = `${window.location.origin}/events/${event._id}`;
 
@@ -261,8 +244,6 @@ Discover more about this event: ${eventUrl}`;
             {event.description}
           </Card.Text>
 
-          {/* <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4"></div> */}
-
           <div className="d-flex justify-content-between align-items-center mt-4">
             <small className="text-muted">
               {upcoming ? (
@@ -336,7 +317,6 @@ Discover more about this event: ${eventUrl}`;
             <Button
               variant={upcoming ? "success" : "outline-secondary"}
               className="rounded-pill px-3 read-more-btn"
-              // as={Link}
               onClick={() => navigate(`/events/${event._id}`)}
             >
               Read More <ArrowRight className="ms-1" />
@@ -349,7 +329,6 @@ Discover more about this event: ${eventUrl}`;
 
   return (
     <Container fluid className="">
-      {/* Events Hero */}
       <div
         className="position-relative d-flex align-items-center gap-2 flex-wrap"
         style={{
@@ -385,7 +364,6 @@ Discover more about this event: ${eventUrl}`;
         </Alert>
       ) : (
         <>
-          {/* Upcoming Events */}
           <section className="mb-5 mt-5 p-4" style={{ borderRadius: "20px" }}>
             <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
               <div>
@@ -419,7 +397,6 @@ Discover more about this event: ${eventUrl}`;
 
           <hr className="my-5" />
 
-          {/* Past Events */}
           <section className="mb-5 mt-5 p-4">
             <div className="d-flex justify-content-between align-items-center flex-wrap mb-4 gap-2">
               <div>

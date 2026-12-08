@@ -1,15 +1,8 @@
 import React from "react";
-
-import {
-  ModalOverlay,
-  PlayerModalWrapper,
-  CloseButton,
-  ModalHeader,
-  DetailsGrid,
-  StatsGrid,
-  SectionTitle,
-  PlayerDescription,
-} from "../styles/players.style";
+import { DetailsGrid, StatsGrid } from "../styles/players.style";
+import { CloseButton, ModalHeader } from "../styles/players.style";
+import { SectionTitle, PlayerDescription } from "../styles/players.style";
+import { ModalOverlay, PlayerModalWrapper } from "../styles/players.style";
 
 const PlayerModal = ({ player, onClose }) => {
   if (!player) return null;

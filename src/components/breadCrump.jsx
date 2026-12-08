@@ -1,7 +1,6 @@
-
 import React from "react";
-import { useNavigate, useLocation } from "react-router-dom";
 import { Breadcrumb } from "react-bootstrap";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function BreadCrump() {
   const navigate = useNavigate();

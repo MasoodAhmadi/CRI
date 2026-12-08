@@ -33,7 +33,6 @@ export default function MatchesPage() {
     date: "",
   });
 
-  // ---------------- FETCH MATCHES ----------------
   const fetchMatches = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/matches`);
@@ -53,7 +52,6 @@ export default function MatchesPage() {
     fetchMatches();
   }, []);
 
-  // ---------------- HANDLE INPUT ----------------
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -78,7 +76,6 @@ export default function MatchesPage() {
     }
   };
 
-  // ---------------- RESET ----------------
   const resetForm = () => {
     setForm({
       format: "",
@@ -92,7 +89,6 @@ export default function MatchesPage() {
     setEditingId(null);
   };
 
-  // ---------------- CREATE ----------------
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -112,7 +108,6 @@ export default function MatchesPage() {
     }
   };
 
-  // ---------------- UPDATE ----------------
   const handleUpdate = async (id) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/matches/${id}`, {
@@ -130,7 +125,6 @@ export default function MatchesPage() {
     }
   };
 
-  // ---------------- DELETE ----------------
   const handleDelete = async (id) => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/matches/${id}`, {
@@ -145,7 +139,6 @@ export default function MatchesPage() {
     }
   };
 
-  // ---------------- EDIT ----------------
   const handleEdit = (match) => {
     setForm(match);
     setEditingId(match._id);
@@ -340,7 +333,6 @@ export default function MatchesPage() {
           </Form>
         </Card>
 
-        {/* ---------------- TABLE ---------------- */}
         <Table bordered hover responsive>
           <thead>
             <tr>

@@ -74,9 +74,6 @@ export default function Navbar() {
               <NavLink forwardedAs={Link} to="/membership">
                 Membership
               </NavLink>
-              {/* <NavLink forwardedAs={Link} to="/shpageeza-fi">
-                Shapeeza - FI
-              </NavLink> */}
 
               <NavLink forwardedAs={Link} to="/events">
                 Events
@@ -97,35 +94,15 @@ export default function Navbar() {
                   </NavLink>
                 </NavDropdown.Item>
                 <NavDropdown.Item></NavDropdown.Item>
-
                 <NavDropdown.Divider />
                 <NavLink forwardedAs={Link} to="/shpageeza-fi">
                   Shpageeza - FI
                 </NavLink>
               </StyledNavDropdown>
 
-              {/* 
-              <StyledNavDropdown title="Memberships" id="basic-nav-dropdown">
-                <NavDropdown.Item>
-                  <NavLink forwardedAs={Link} to="/membership">
-                    Squad Membership
-                  </NavLink>
-                </NavDropdown.Item>
-                <NavDropdown.Item></NavDropdown.Item>
-
-                <NavDropdown.Divider />
-                <NavLink forwardedAs={Link} to="/shpageeza-fi">
-                  Shpageeza - FI
-                </NavLink>
-              </StyledNavDropdown> */}
               <NavLink forwardedAs={Link} to="/aboutus">
                 About
               </NavLink>
-              {/* 
-              <NavLink forwardedAs={Link} to="/membership">
-                Membership
-              </NavLink> */}
-
               <NavRight>
                 {userLoggedIn ? (
                   <>

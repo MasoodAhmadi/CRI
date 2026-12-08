@@ -152,7 +152,6 @@ export default function UserManagement() {
     }
   };
 
-  // DELETE PLAYER - SUPERADMIN ONLY
   const onDeletePlayer = async (id) => {
     if (!isSuperAdmin) {
       alert("Only superadmin can delete players.");

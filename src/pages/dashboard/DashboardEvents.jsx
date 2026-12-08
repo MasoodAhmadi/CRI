@@ -1,8 +1,8 @@
+import { toast } from "react-toastify";
 import React, { useEffect, useState } from "react";
 import BreadCrump from "../../components/breadCrump";
-import { Container, Row, Col, Card } from "react-bootstrap";
-import { toast } from "react-toastify";
 import { Button, Spinner, Modal } from "react-bootstrap";
+import { Container, Row, Col, Card } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
@@ -52,7 +52,6 @@ export default function EventsPage() {
 
   const [form, setForm] = useState(initialForm);
 
-  // FETCH EVENTS
   const fetchEvents = async () => {
     try {
       const res = await fetch(`${API_BASE_URL}/api/events`);
@@ -75,7 +74,6 @@ export default function EventsPage() {
     fetchEvents();
   }, []);
 
-  // HANDLE INPUTS
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -101,7 +99,6 @@ export default function EventsPage() {
     }));
   };
 
-  // OPEN CREATE
   const openCreate = () => {
     setEditingId(null);
     setForm({
@@ -111,7 +108,6 @@ export default function EventsPage() {
     setShowModal(true);
   };
 
-  // OPEN EDIT
   const openEdit = (event) => {
     setEditingId(event._id);
 
@@ -131,7 +127,6 @@ export default function EventsPage() {
         ...(event.location || {}),
       },
 
-      // Support older events that don't have approvalStatus yet
       approvalStatus: event.approvalStatus || "Pending",
       registrationStatus: event.registrationStatus || "closed",
       status: event.status || "upcoming",
@@ -140,7 +135,6 @@ export default function EventsPage() {
     setShowModal(true);
   };
 
-  // CREATE / UPDATE
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -266,20 +260,11 @@ export default function EventsPage() {
                   <p>
                     📍 {event.location?.name}, {event.location?.city}
                   </p>
-
                   <p>📅 {new Date(event.date).toDateString()}</p>
-
                   <hr />
-
-                  {/* <p>
-                    <strong>Approval:</strong>{" "}
-                    {event.approvalStatus || "Pending"}
-                  </p> */}
-
                   <p>
                     <strong>Event status:</strong> {event.status}
                   </p>
-
                   <p>
                     <strong>Registration:</strong>{" "}
                     {event.registrationStatus === "open" ? "Open" : "Closed"}

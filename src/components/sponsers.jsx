@@ -40,13 +40,11 @@ export default function Sponsers() {
           </p>
         </div>
 
-        {/* Sponsor Cards */}
         <Row className="g-4 justify-content-center">
           {sponsors.map((sponsor) => (
             <Col sm={6} lg={4} key={sponsor.name}>
               <Card className="official-card border-0 shadow-sm h-100">
                 <Card.Body className="text-center p-4 d-flex flex-column align-items-center">
-                  {/* Sponsor Logo */}
                   <div
                     className="d-flex align-items-center justify-content-center mb-3"
                     style={{
@@ -75,10 +73,8 @@ export default function Sponsers() {
                     Official Sponsor
                   </Badge>
 
-                  {/* Description */}
                   <p className="text-muted small mb-3">{sponsor.description}</p>
 
-                  {/* Website */}
                   <a
                     href={sponsor.website}
                     target="_blank"

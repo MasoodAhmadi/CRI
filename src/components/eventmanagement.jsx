@@ -10,10 +10,8 @@ export default function EventManagement({
   const handleRegistrationChange = (e) => {
     const value = e.target.value;
 
-    // Update registration status.
     handleChange(e);
 
-    // Automatically complete event when registration is closed.
     if (value === "closed") {
       handleChange({
         target: {

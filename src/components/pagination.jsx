@@ -1,11 +1,7 @@
 import React from "react";
 import _ from "lodash";
-import {
-  ChevronDoubleLeft,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDoubleRight,
-} from "react-bootstrap-icons";
+import { ChevronDoubleLeft, ChevronLeft } from "react-bootstrap-icons";
+import { ChevronRight, ChevronDoubleRight } from "react-bootstrap-icons";
 
 export default function PaginationComponent({
   pageSize,

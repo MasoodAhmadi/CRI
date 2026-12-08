@@ -1,14 +1,12 @@
 import React from "react";
 
-import { Form, Button, Container, Tabs, Tab, Modal } from "react-bootstrap";
-import {
-  ConductContainer,
-  ConductModalTitle,
-  ConductContent,
-  ConductIntro,
-  ConductRuleList,
-  TermsCheckboxWrapper,
-} from "../styles/PrivacyandTerms.style.js";
+import { Form, Button, Tabs, Tab, Modal } from "react-bootstrap";
+import { ConductIntro } from "../styles/privacyandTerms.js";
+import { ConductContent } from "../styles/privacyandTerms.js";
+import { ConductRuleList } from "../styles/privacyandTerms.js";
+import { ConductContainer } from "../styles/privacyandTerms.js";
+import { ConductModalTitle } from "../styles/privacyandTerms.js";
+import { TermsCheckboxWrapper } from "../styles/privacyandTerms.js";
 
 export default function PrivacyandTerms({
   setShowTermsModal,

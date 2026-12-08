@@ -1,5 +1,5 @@
-import React, { useState } from "react";
 import Login from "./login";
+import React, { useState } from "react";
 
 const AuthModal = ({ onClose, onLoginSuccess }) => {
   const [authMode, setAuthMode] = useState("login");

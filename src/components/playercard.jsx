@@ -1,12 +1,6 @@
 import React from "react";
-
-import {
-  PlayerCardWrapper,
-  PlayerImage,
-  JerseyNumber,
-  PlayerInfo,
-  PlayerRole,
-} from "../styles/players.style";
+import { PlayerCardWrapper, PlayerImage } from "../styles/players.style";
+import { JerseyNumber, PlayerInfo, PlayerRole } from "../styles/players.style";
 
 const PlayerCard = ({ player, onClick }) => {
   return (

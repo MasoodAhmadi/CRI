@@ -1,12 +1,6 @@
 import React from "react";
 import { Button, Col, Container, Row } from "react-bootstrap";
-import {
-  ArrowRight,
-  EnvelopeFill,
-  GeoAltFill,
-  TelephoneFill,
-} from "react-bootstrap-icons";
-// import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa";
+import { EnvelopeFill, GeoAltFill, TelephoneFill } from "react-bootstrap-icons";
 
 export default function Footer() {
   const theme = {
@@ -58,19 +52,6 @@ export default function Footer() {
             </div>
           </Col>
         </Row>
-
-        {/* <div className="text-center mt-4">
-          <Button
-            variant="light"
-            className="rounded-pill px-4 fw-semibold"
-            href="https://acb.af/en-us"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Visit Afghanistan Cricket Board
-            <ArrowRight className="ms-2" />
-          </Button>
-        </div> */}
       </Container>
     </section>
   );

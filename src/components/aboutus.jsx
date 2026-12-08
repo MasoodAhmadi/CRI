@@ -1,7 +1,7 @@
 import React from "react";
-import { Container, Row, Col, ListGroup } from "react-bootstrap";
 import Carousels from "./carousel";
 import useWindowSize from "../utils/useWindowsSize";
+import { Container, Row, Col } from "react-bootstrap";
 import { AboutUsCarouselContainer } from "../styles/carousel.style";
 
 export default function AboutUs() {
@@ -31,24 +31,6 @@ export default function AboutUs() {
                   football, promoting teamwork, friendship, healthy living and
                   Afghan sporting culture while encouraging young talent.
                 </p>
-
-                {/* <ListGroup variant="flush">
-                  <ListGroup.Item>
-                    ✅ Discipline on and off the field.
-                  </ListGroup.Item>
-
-                  <ListGroup.Item>🚀 Unity through every match.</ListGroup.Item>
-
-                  <ListGroup.Item>
-                    🧠 Resilience in every challenge.
-                  </ListGroup.Item>
-
-                  <ListGroup.Item>
-                    🌐 Workout activities in Finland.
-                  </ListGroup.Item>
-                </ListGroup> */}
-                {/* <h5 className="fw-bold mt-4 mb-3">Our Sports</h5> */}
-
                 <p>
                   <strong>🏏 Cricket:</strong> Matches, training sessions,
                   tournaments and community cricket activities.

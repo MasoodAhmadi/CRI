@@ -3,8 +3,8 @@ import { Col, Alert, Modal } from "react-bootstrap";
 import Accordations from "../components/accordation";
 import { ToastContainer, toast } from "react-toastify";
 import PrivacyandTerms from "../components/privacyandterms";
-import { InfoCircleFill, PersonBadgeFill, Phone } from "react-bootstrap-icons";
 import { Form, Button, Container, Row } from "react-bootstrap";
+import { InfoCircleFill, PersonBadgeFill } from "react-bootstrap-icons";
 
 export default function MembershipPage() {
   const [form, setForm] = useState({

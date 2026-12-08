@@ -30,71 +30,138 @@ export default function UserManagement() {
   const [editingUser, setEditingUser] = useState(null);
   const [form, setForm] = useState(emptyForm);
 
+  const [authReady, setAuthReady] = useState(false);
+
   useEffect(() => {
     try {
       const storedUser = JSON.parse(localStorage.getItem("user") || "null");
 
-      if (!storedUser) {
-        navigate("/notFound");
-        return;
-      }
-
       const authToken =
-        storedUser.token ||
-        storedUser.accessToken ||
+        storedUser?.token ||
+        storedUser?.accessToken ||
         localStorage.getItem("token") ||
         "";
 
-      if (!authToken) {
-        navigate("/notFound");
+      if (!storedUser || !authToken) {
+        navigate("/notFound", { replace: true });
         return;
       }
 
       setToken(authToken);
+
       setIsSuperAdmin(
         String(storedUser.role || "").toLowerCase() === "superadmin",
       );
-    } catch {
+    } catch (error) {
+      console.error("Authentication initialization failed:", error);
       localStorage.removeItem("user");
-      navigate("/notFound");
+      navigate("/notFound", { replace: true });
+    } finally {
+      setAuthReady(true);
     }
   }, [navigate]);
 
-  const fetchUsers = useCallback(async () => {
-    if (!token) return;
-
-    try {
-      setLoading(true);
-
-      const response = await fetch(`${API_BASE_URL}/api/users`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.message || "Failed to load users");
+  const fetchUsers = useCallback(
+    async (signal) => {
+      if (!token || !API_BASE_URL || API_BASE_URL.includes("no backend")) {
+        throw new Error("Backend URL is not configured.");
       }
 
-      const userList = Array.isArray(result) ? result : result.data || [];
+      let lastError;
 
-      setUsers(
-        userList.filter((user) =>
-          ["user"].includes(String(user.role || "").toLowerCase()),
-        ),
-      );
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (signal?.aborted) return;
+
+        try {
+          const response = await fetch(`${API_BASE_URL}/api/users`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              Accept: "application/json",
+            },
+            cache: "no-store",
+            signal,
+          });
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            const error = new Error(
+              result.message || `Unable to load users (${response.status})`,
+            );
+
+            if (response.status < 500) {
+              throw error;
+            }
+
+            lastError = error;
+          } else {
+            const userList = Array.isArray(result) ? result : result.data || [];
+
+            if (!Array.isArray(userList)) {
+              throw new Error("Invalid users API response.");
+            }
+
+            if (!signal?.aborted) {
+              setUsers(
+                userList.filter(
+                  (user) => String(user.role || "").toLowerCase() === "user",
+                ),
+              );
+            }
+
+            return;
+          }
+        } catch (error) {
+          if (error.name === "AbortError") return;
+
+          if (
+            error.message.includes("(4") ||
+            error.message === "Backend URL is not configured."
+          ) {
+            throw error;
+          }
+
+          lastError = error;
+        }
+
+        if (attempt < 2) {
+          await new Promise((resolve) =>
+            setTimeout(resolve, 1000 * (attempt + 1)),
+          );
+        }
+      }
+
+      throw lastError || new Error("Unable to load users.");
+    },
+    [token],
+  );
 
   useEffect(() => {
-    if (token) fetchUsers();
-  }, [token, fetchUsers]);
+    if (!authReady || !token) return;
+
+    const controller = new AbortController();
+
+    const loadUsers = async () => {
+      try {
+        setLoading(true);
+        await fetchUsers(controller.signal);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Users fetch error:", error);
+          alert(error.message);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadUsers();
+
+    return () => controller.abort();
+  }, [authReady, token, fetchUsers]);
 
   const filteredUsers = users.filter((user) => {
     const term = search.toLowerCase();
