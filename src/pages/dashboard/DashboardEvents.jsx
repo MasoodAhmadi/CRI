@@ -21,6 +21,7 @@ const initialForm = {
   year: new Date().getFullYear(),
   maxParticipants: 22,
   isPublic: true,
+  champion: "",
   location: {
     name: "",
     address: "",
@@ -112,41 +113,38 @@ export default function EventsPage() {
     throw lastError || new Error("Unable to load data.");
   };
 
+  const fetchEvents = async (signal) => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const result = await fetchWithRetry(`${API_BASE_URL}/api/events`, signal);
+
+      const eventData = Array.isArray(result) ? result : result.data;
+
+      if (!Array.isArray(eventData)) {
+        throw new Error("Invalid events API response.");
+      }
+
+      if (!signal?.aborted) {
+        setEvents(eventData);
+      }
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        console.error("Error fetching events:", err);
+        setError("Unable to load events. Please try again later.");
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  };
+
   useEffect(() => {
     const controller = new AbortController();
 
-    const fetchEvents = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const result = await fetchWithRetry(
-          `${API_BASE_URL}/api/events`,
-          controller.signal,
-        );
-
-        const eventData = Array.isArray(result) ? result : result.data;
-
-        if (!Array.isArray(eventData)) {
-          throw new Error("Invalid events API response.");
-        }
-
-        if (!controller.signal.aborted) {
-          setEvents(eventData);
-        }
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          console.error("Error fetching events:", err);
-          setError("Unable to load events. Please try again later.");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchEvents();
+    fetchEvents(controller.signal);
 
     return () => controller.abort();
   }, []);

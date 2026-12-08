@@ -579,6 +579,45 @@ footer {
   margin-bottom: 12px;
 }
 
+/* champion card */
+
+.champion-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.champion-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(190, 145, 35, 0.2) !important;
+}
+
+@media (max-width: 576px) {
+  .champion-card {
+    padding: 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .champion-card > .d-flex {
+    gap: 10px !important;
+  }
+
+  .champion-winner-badge {
+    font-size: 9px !important;
+    padding: 6px 9px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .champion-card {
+    transition: none;
+  }
+
+  .champion-card:hover {
+    transform: none;
+  }
+}
+
 /* Animation */
 @keyframes fadeInUp {
   from {

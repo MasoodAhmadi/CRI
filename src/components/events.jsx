@@ -179,7 +179,8 @@ Discover more about this event: ${eventUrl}`;
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 2);
 
-  console.log("pastEvents:", pastEvents);
+  console.log("Past Events:", pastEvents);
+
   const EventCard = ({ event, upcoming }) => (
     <Col lg={6} md={6} sm={12} className="mb-3">
       <Card
@@ -322,6 +323,85 @@ Discover more about this event: ${eventUrl}`;
               Read More <ArrowRight className="ms-1" />
             </Button>
           </div>
+
+          {!upcoming && event.champion && (
+            <div
+              className="champion-card mt-4 p-3 p-md-3"
+              style={{
+                position: "relative",
+                overflow: "hidden",
+                borderRadius: "14px",
+                border: "1px solid #e8c766",
+                background:
+                  "linear-gradient(120deg, #fff8df 0%, #fff0bd 50%, #ffe6a0 100%)",
+                boxShadow: "0 4px 14px rgba(190, 145, 35, 0.13)",
+              }}
+            >
+              <div className="d-flex align-items-center gap-3 flex-wrap">
+                {/* Trophy icon */}
+                <div
+                  className="d-flex align-items-center justify-content-center flex-shrink-0"
+                  style={{
+                    width: "52px",
+                    height: "52px",
+                    borderRadius: "14px",
+                    background: "linear-gradient(145deg, #e7b83f, #c58b17)",
+                    color: "#fff",
+                    boxShadow: "0 3px 8px rgba(160, 110, 10, 0.25)",
+                  }}
+                >
+                  <TrophyFill size={25} />
+                </div>
+
+                {/* Champion information */}
+                <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                  <div
+                    className="fw-bold mb-1"
+                    style={{
+                      fontSize: "11px",
+                      letterSpacing: "1.5px",
+                      color: "#987016",
+                    }}
+                  >
+                    🏆 TOURNAMENT CHAMPION
+                  </div>
+
+                  <h5
+                    className="fw-bold mb-0"
+                    style={{
+                      color: "#60430c",
+                      fontSize: "clamp(16px, 3vw, 21px)",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {event.champion}
+                  </h5>
+
+                  <small style={{ color: "#94702a", fontSize: "12px" }}>
+                    Congratulations to the winners!
+                  </small>
+                </div>
+
+                {/* Winner badge */}
+                <Badge
+                  className="champion-winner-badge ms-auto"
+                  style={{
+                    background: "linear-gradient(135deg, #d6a52e, #9b6b0d)",
+                    color: "#fff",
+                    border: "1px solid #e8c766",
+                    padding: "8px 13px",
+                    borderRadius: "30px",
+                    fontSize: "11px",
+                    letterSpacing: "0.5px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <TrophyFill className="me-1" size={11} />
+                  WINNER
+                </Badge>
+              </div>
+            </div>
+          )}
         </Card.Body>
       </Card>
     </Col>
