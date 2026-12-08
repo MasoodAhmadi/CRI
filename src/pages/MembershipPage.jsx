@@ -145,9 +145,25 @@ export default function MembershipPage() {
           className="text-white py-4 mb-4"
           style={{ borderRadius: "8px", background: "#232323" }}
         >
-          <Col className="text-center d-flex align-items-center justify-content-center gap-2">
-            <h1 className="display-3">Membership</h1>
-            <PersonBadgeFill size={55} />
+          <Col className="text-center">
+            <div className="d-flex align-items-center justify-content-center gap-2">
+              <h1 className="display-3 mb-0">Membership</h1>
+
+              <PersonBadgeFill
+                size={55}
+                style={{
+                  fill: "#1a8307",
+                  color: "#f5f5f5",
+                  filter:
+                    "drop-shadow(2px 0 #000000) drop-shadow(-2px 0 #000000)",
+                }}
+              />
+            </div>
+
+            <p className="mt-3 mb-0 text-light">
+              Membership is exclusively open to members of the Afghan community
+              living in Hervanta, Tampere, Finland.
+            </p>
           </Col>
         </Row>
 
