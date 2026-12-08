@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Col, Alert, Modal } from "react-bootstrap";
 import Accordations from "../components/accordation";
-import { ToastContainer, toast } from "react-toastify";
+import { toast } from "react-toastify";
 import PrivacyandTerms from "../components/privacyandterms";
 import { Form, Button, Container, Row } from "react-bootstrap";
 import { InfoCircleFill, PersonBadgeFill } from "react-bootstrap-icons";
@@ -181,8 +181,6 @@ export default function MembershipPage() {
             <div className="card p-3">
               <Container className="mt-4">
                 {submitted && <Alert variant="success">{message}</Alert>}
-
-                <ToastContainer />
 
                 <Form noValidate onSubmit={handleSubmit}>
                   <Row>

@@ -5,11 +5,6 @@ import { Button, Spinner, Modal } from "react-bootstrap";
 import { Container, Row, Col, Card } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
 
-const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
-  /\/$/,
-  "",
-);
-
 const initialForm = {
   title: "",
   description: "",
@@ -51,27 +46,109 @@ export default function EventsPage() {
   const [editingId, setEditingId] = useState(null);
 
   const [form, setForm] = useState(initialForm);
+  const [error, setError] = useState("");
+  const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
+    /\/$/,
+    "",
+  );
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  const fetchEvents = async () => {
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/events`);
-      const data = await res.json();
+  const fetchWithRetry = async (url, signal, attempts = 3) => {
+    let lastError;
 
-      if (!res.ok) {
-        throw new Error(data.message || "Failed to fetch events.");
+    if (!API_BASE_URL) {
+      throw new Error("Backend URL is not configured.");
+    }
+
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (signal?.aborted) {
+        throw new DOMException("Request aborted", "AbortError");
       }
 
-      setEvents(Array.isArray(data) ? data : data.data || []);
-    } catch (error) {
-      console.error("Fetch events error:", error);
-      toast.error(error.message || "Unable to load events.");
-    } finally {
-      setLoading(false);
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+          },
+          signal,
+          cache: "no-store",
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          const error = new Error(
+            data.message || `API request failed: ${response.status}`,
+          );
+
+          // Do not retry client errors (4xx).
+          if (response.status < 500) {
+            throw error;
+          }
+
+          lastError = error;
+        } else {
+          return data;
+        }
+      } catch (error) {
+        if (signal?.aborted || error.name === "AbortError") {
+          throw error;
+        }
+
+        // Do not retry 4xx errors.
+        if (error.message.includes("API request failed: 4")) {
+          throw error;
+        }
+
+        lastError = error;
+      }
+
+      if (attempt < attempts - 1) {
+        await sleep(1000 * (attempt + 1));
+      }
     }
+
+    throw lastError || new Error("Unable to load data.");
   };
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchEvents = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const result = await fetchWithRetry(
+          `${API_BASE_URL}/api/events`,
+          controller.signal,
+        );
+
+        const eventData = Array.isArray(result) ? result : result.data;
+
+        if (!Array.isArray(eventData)) {
+          throw new Error("Invalid events API response.");
+        }
+
+        if (!controller.signal.aborted) {
+          setEvents(eventData);
+        }
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.error("Error fetching events:", err);
+          setError("Unable to load events. Please try again later.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
     fetchEvents();
+
+    return () => controller.abort();
   }, []);
 
   const handleChange = (e) => {

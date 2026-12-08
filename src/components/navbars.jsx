@@ -93,7 +93,6 @@ export default function Navbar() {
                     Teams
                   </NavLink>
                 </NavDropdown.Item>
-                <NavDropdown.Item></NavDropdown.Item>
                 <NavDropdown.Divider />
                 <NavLink forwardedAs={Link} to="/shpageeza-fi">
                   Shpageeza - FI

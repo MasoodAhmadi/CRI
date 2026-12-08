@@ -16,10 +16,9 @@ import DashboardUsers from "./pages/dashboard/DashboardUsers";
 import DashboardEvents from "./pages/dashboard/DashboardEvents";
 import DashboardMatches from "./pages/dashboard/DashboardMatches";
 import DashboardPlayers from "./pages/dashboard/DashboardPlayers";
-import { ToastContainer } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
 import EventDetails from "./pages/EventDetails";
 import EventRegistration from "./pages/EventRegistration";
+import DashboardTeams from "./pages/dashboard/DashboardTeams";
 
 export default function App() {
   return (
@@ -42,6 +41,8 @@ export default function App() {
           <Route path="/dashboard/matches" element={<DashboardMatches />} />
           <Route path="/dashboard/users" element={<DashboardUsers />} />
           <Route path="/dashboard/players" element={<DashboardPlayers />} />
+
+          <Route path="/dashboard/teams" element={<DashboardTeams />} />
           <Route path="/events/:id" element={<EventDetails />} />
           <Route path="/events/:id/register" element={<EventRegistration />} />
 
@@ -49,14 +50,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
-      <ToastContainer
-        position="bottom-left"
-        autoClose={3000}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        theme="colored"
-      />
       <Footer />
     </div>
   );

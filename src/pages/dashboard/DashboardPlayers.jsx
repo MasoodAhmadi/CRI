@@ -1,3 +1,4 @@
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { paginate } from "../../utils/paginate";
 import MembershipPage from "../MembershipPage";
@@ -7,14 +8,16 @@ import useWindowSize from "../../utils/useWindowsSize";
 import { Col, Card, Modal, Table } from "react-bootstrap";
 import { Form, Button, Container } from "react-bootstrap";
 import PaginationComponent from "../../components/pagination";
-import React, { useEffect, useState, useCallback } from "react";
-import { Row, OverlayTrigger, Tooltip, Badge } from "react-bootstrap";
+import { Row, Badge } from "react-bootstrap";
 
-const API_BASE_URL = (
-  import.meta.env.VITE_BACKEND_URL || "no backend service working!"
-).replace(/\/$/, "");
+const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
+  /\/$/,
+  "",
+);
 
-export default function UserManagement() {
+const PLAYER_STATUSES = ["Pending", "Approved", "Rejected"];
+
+export default function PlayersManagement() {
   const navigate = useNavigate();
   const size = useWindowSize();
 
@@ -27,38 +30,61 @@ export default function UserManagement() {
   const [searchInputValue, setSearchInputValue] = useState("");
   const [show, setShow] = useState(false);
   const [pageSize] = useState(10);
+  const [updatingPlayerId, setUpdatingPlayerId] = useState(null);
+  const [editingPlayer, setEditingPlayer] = useState(null);
+  const [editForm, setEditForm] = useState({
+    name: "",
+    phone: "",
+    city: "",
+    role: "",
+  });
+  const [isSavingPlayer, setIsSavingPlayer] = useState(false);
 
+  // FETCH PLAYERS
   const fetchPlayers = useCallback(async () => {
     try {
-      const token = localStorage.getItem("token");
+      const token =
+        localStorage.getItem("token") ||
+        JSON.parse(localStorage.getItem("user") || "{}").token ||
+        "";
 
-      if (!token) {
-        throw new Error("Authentication token not found. Please log in again.");
-      }
-
-      const response = await fetch(`${API_BASE_URL}/api/players/admin`, {
+      const endpoint = isSuperAdmin
+        ? `${API_BASE_URL}/api/players/admin`
+        : `${API_BASE_URL}/api/players`;
+      const response = await fetch(endpoint, {
         method: "GET",
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
+      const playerData = Array.isArray(result) ? result : result.data;
 
-      if (!response.ok || !result.success) {
+      if (
+        !response.ok ||
+        result.success === false ||
+        !Array.isArray(playerData)
+      ) {
         throw new Error(result.message || "Failed to fetch players");
       }
 
-      setPlayers(result.data || []);
+      setPlayers(playerData);
     } catch (error) {
       console.error("Error fetching players:", error);
+    } finally {
+      setIsLoading(false);
     }
-  }, []);
+  }, [isSuperAdmin]);
 
+  // CHECK AUTHENTICATION AND ROLE
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
-    const token = localStorage.getItem("token");
+    const token =
+      localStorage.getItem("token") ||
+      JSON.parse(storedUser || "{}").token ||
+      "";
 
     if (!storedUser || !token) {
       navigate("/notFound");
@@ -70,7 +96,10 @@ export default function UserManagement() {
 
       setAuthToken(token);
 
-      setIsSuperAdmin(String(user.role || "").toLowerCase() === "superadmin");
+      setIsSuperAdmin(
+        String(user.role || user.user?.role || "").toLowerCase() ===
+          "superadmin",
+      );
 
       setIsLoading(false);
     } catch (error) {
@@ -89,6 +118,7 @@ export default function UserManagement() {
     }
   }, [isLoading, fetchPlayers]);
 
+  // SEARCH
   const handleSearch = (e) => {
     setSearchInputValue(e.target.value);
     setCurrentPage(1);
@@ -99,38 +129,43 @@ export default function UserManagement() {
 
     return (
       player.name?.toLowerCase().includes(search) ||
-      player.email?.toLowerCase().includes(search) ||
       player.city?.toLowerCase().includes(search)
     );
   });
 
   const paginatedPlayers = paginate(filteredPlayers, currentPage, pageSize);
 
-  const getAuthToken = () => {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-
-    return user.token || user.accessToken || localStorage.getItem("token");
-  };
-
-  const approvePlayer = async (id, newStatus) => {
+  // Update player status - SUPERADMIN ONLY
+  const updatePlayerStatus = async (id, newStatus) => {
     if (!isSuperAdmin) {
-      alert("Only superadmin can approve players.");
+      alert("Only superadmin can update player status.");
       return;
     }
 
-    const token = localStorage.getItem("token");
+    if (!authToken) {
+      alert("Authentication token not found. Please log in again.");
+      return;
+    }
 
-    if (!token) {
-      alert("Please log in again. Authentication token not found.");
+    const player = players.find((item) => item._id === id);
+    const currentStatus = player?.status || "Pending";
+
+    if (
+      !player ||
+      currentStatus === newStatus ||
+      !PLAYER_STATUSES.includes(newStatus)
+    ) {
       return;
     }
 
     try {
+      setUpdatingPlayerId(id);
+
       const response = await fetch(`${API_BASE_URL}/api/players/${id}/status`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${authToken}`,
         },
         body: JSON.stringify({ status: newStatus }),
       });
@@ -142,16 +177,19 @@ export default function UserManagement() {
       }
 
       setPlayers((prev) =>
-        prev.map((player) =>
-          player._id === id ? { ...player, ...result.data } : player,
+        prev.map((item) =>
+          item._id === id ? { ...item, ...result.data } : item,
         ),
       );
     } catch (error) {
       console.error("Status update error:", error);
       alert(error.message);
+    } finally {
+      setUpdatingPlayerId(null);
     }
   };
 
+  // DELETE PLAYER - SUPERADMIN ONLY
   const onDeletePlayer = async (id) => {
     if (!isSuperAdmin) {
       alert("Only superadmin can delete players.");
@@ -159,7 +197,7 @@ export default function UserManagement() {
     }
 
     if (!authToken) {
-      alert("Superadmin authentication token not found.");
+      alert("Authentication token not found.");
       return;
     }
 
@@ -188,8 +226,65 @@ export default function UserManagement() {
     }
   };
 
+  // REGISTRATION MODAL
   const closeModalRegistration = () => setShow(false);
   const openModalRegistration = () => setShow(true);
+
+  const openEditPlayer = (player) => {
+    if (!isSuperAdmin) return;
+
+    setEditingPlayer(player);
+    setEditForm({
+      name: player.name || "",
+      phone: player.phone || "",
+      city: player.city || "",
+      role: player.role || "",
+    });
+  };
+
+  const handleEditChange = (event) => {
+    const { name, value } = event.target;
+    setEditForm((previous) => ({ ...previous, [name]: value }));
+  };
+
+  const handleUpdatePlayer = async (event) => {
+    event.preventDefault();
+
+    if (!isSuperAdmin || !authToken || !editingPlayer) {
+      alert("Superadmin authentication is required.");
+      return;
+    }
+
+    try {
+      setIsSavingPlayer(true);
+
+      const response = await fetch(
+        `${API_BASE_URL}/api/players/${editingPlayer._id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify(editForm),
+        },
+      );
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to update player.");
+      }
+
+      setEditingPlayer(null);
+      await fetchPlayers();
+    } catch (error) {
+      console.error("Update player error:", error);
+      alert(error.message || "Failed to update player.");
+    } finally {
+      setIsSavingPlayer(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -223,6 +318,7 @@ export default function UserManagement() {
         </Card.Body>
       </Card>
 
+      {/* PAGE HEADER */}
       <div className="d-flex justify-content-between align-items-center">
         <div>
           <h1>Player Management</h1>
@@ -233,27 +329,30 @@ export default function UserManagement() {
         </div>
 
         <Badge bg={isSuperAdmin ? "success" : "secondary"}>
-          {isSuperAdmin ? "Superadmin " : "Normal User"}
+          {isSuperAdmin ? "Superadmin" : "Normal User"}
         </Badge>
       </div>
 
+      {/* SEARCH AND ADD PLAYER */}
       <Row className="my-3">
-        <Col md={10}>
+        <Col md={isSuperAdmin ? 10 : 10}>
           <Form.Control
             type="text"
-            placeholder="Search by name, email or city"
+            placeholder="Search by name or city"
             value={searchInputValue}
             onChange={handleSearch}
           />
         </Col>
 
-        <Col md={2}>
+        <Col md={isSuperAdmin ? 2 : 2} className={!isSuperAdmin ? "mt-0" : ""}>
           <Button
             variant="success"
-            className="w-100 d-flex justify-content-center gap-2"
+            className={`w-100 d-flex justify-content-center gap-2 ${
+              !isSuperAdmin ? "mt-0" : ""
+            }`}
             onClick={openModalRegistration}
           >
-            <PlusLg size={15} className="mt-1" />
+            <PlusLg size={15} className="mt-2" />
             Add Player
           </Button>
 
@@ -272,6 +371,7 @@ export default function UserManagement() {
         </Col>
       </Row>
 
+      {/* PAGINATION */}
       <div className="d-flex justify-content-center">
         <PaginationComponent
           itemsCount={filteredPlayers.length}
@@ -281,6 +381,7 @@ export default function UserManagement() {
         />
       </div>
 
+      {/* PLAYERS TABLE */}
       <Table
         striped
         hover
@@ -293,12 +394,12 @@ export default function UserManagement() {
         <thead>
           <tr>
             <th>Name</th>
-            <th>Jersey</th>
+            <th>Phone</th>
             <th>City</th>
             <th>Role</th>
             <th>Status</th>
             <th className="text-center">Approval</th>
-            {isSuperAdmin && <th className="text-center">Delete</th>}
+            <th className="text-center">Actions</th>
           </tr>
         </thead>
 
@@ -306,9 +407,11 @@ export default function UserManagement() {
           {paginatedPlayers.map((player) => (
             <tr key={player._id}>
               <td>{player.name}</td>
-              <td>{player.jerseyNumber || "-"}</td>
+              <td>{player.phone || "-"}</td>
               <td>{player.city || "-"}</td>
               <td>{player.role || "-"}</td>
+
+              {/* PLAYER STATUS */}
               <td>
                 <Badge
                   bg={
@@ -318,67 +421,123 @@ export default function UserManagement() {
                         ? "danger"
                         : "warning"
                   }
+                  text={player.status === "Pending" ? "dark" : undefined}
                 >
                   {player.status || "Pending"}
                 </Badge>
               </td>
+
+              {/* APPROVAL CONTROL */}
               <td className="text-center">
-                {player.status === "Rejected" ? (
-                  <Badge bg="danger">Rejected</Badge>
-                ) : (
-                  <OverlayTrigger
-                    placement="top"
-                    overlay={
-                      <Tooltip>
-                        {isSuperAdmin
-                          ? "Switch between Pending and Approved"
-                          : "Only a super administrator can change player status"}
-                      </Tooltip>
-                    }
-                  >
-                    <div className="d-flex justify-content-center align-items-center gap-2">
-                      <Form.Check
-                        type="switch"
-                        id={`status-${player._id}`}
-                        checked={player.status === "Approved"}
-                        disabled={!isSuperAdmin}
-                        onChange={() =>
-                          approvePlayer(
-                            player._id,
-                            player.status === "Approved"
-                              ? "Pending"
-                              : "Approved",
-                          )
-                        }
-                      />
-                    </div>
-                  </OverlayTrigger>
-                )}
+                <Form.Select
+                  aria-label={`Player status for ${player.name}`}
+                  className="mx-auto"
+                  style={{ maxWidth: "140px" }}
+                  value={player.status || "Pending"}
+                  disabled={!isSuperAdmin || updatingPlayerId === player._id}
+                  onChange={(event) =>
+                    updatePlayerStatus(player._id, event.target.value)
+                  }
+                >
+                  {PLAYER_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {status}
+                    </option>
+                  ))}
+                </Form.Select>
               </td>
 
-              {isSuperAdmin && (
-                <td className="text-center">
+              <td className="text-center">
+                <div className="d-flex justify-content-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline-primary"
+                    disabled={!isSuperAdmin}
+                    onClick={() => openEditPlayer(player)}
+                  >
+                    Edit
+                  </Button>
                   <Button
                     size="sm"
                     variant="danger"
+                    disabled={!isSuperAdmin}
                     onClick={() => onDeletePlayer(player._id)}
                   >
                     Delete
                   </Button>
-                </td>
-              )}
+                </div>
+              </td>
             </tr>
           ))}
 
           {paginatedPlayers.length === 0 && (
             <tr>
-              <td colSpan={isSuperAdmin ? 7 : 6} className="text-center py-4">
+              <td colSpan={7} className="text-center py-4">
                 No players found.
               </td>
             </tr>
           )}
         </tbody>
       </Table>
+
+      <Modal
+        show={Boolean(editingPlayer)}
+        onHide={() => setEditingPlayer(null)}
+        centered
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Edit Player</Modal.Title>
+        </Modal.Header>
+        <Form onSubmit={handleUpdatePlayer}>
+          <Modal.Body>
+            <Form.Group className="mb-3">
+              <Form.Label>Name</Form.Label>
+              <Form.Control
+                name="name"
+                value={editForm.name}
+                onChange={handleEditChange}
+                required
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Phone</Form.Label>
+              <Form.Control
+                name="phone"
+                value={editForm.phone}
+                onChange={handleEditChange}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>City</Form.Label>
+              <Form.Control
+                name="city"
+                value={editForm.city}
+                onChange={handleEditChange}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Role</Form.Label>
+              <Form.Control
+                name="role"
+                value={editForm.role}
+                onChange={handleEditChange}
+              />
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button
+              variant="secondary"
+              onClick={() => setEditingPlayer(null)}
+              disabled={isSavingPlayer}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="success" disabled={isSavingPlayer}>
+              {isSavingPlayer ? "Saving..." : "Save Changes"}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
     </Container>
   );
 }

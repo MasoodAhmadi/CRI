@@ -122,16 +122,16 @@ export default function AboutUsPage() {
         <div className="about-hero-overlay">
           <Container>
             <Badge bg="success" className="mb-3 px-3 py-2">
-              AFGHANISTAN CRICKET ASSOCIATION
+              AFGHANISTAN SPORTS ASSOCIATION
             </Badge>
 
             <h2 className="display-3 fw-bold">
-              Afghanistan Cricket Association Tampere, Finland
+              Afghanistan Sports Association Tampere, Finland
             </h2>
 
             <p className="lead mt-3">
               Celebrating our journey, inspiring future generations and bringing
-              the Afghans together through cricket.
+              the Afghans together through cricket and football.
             </p>
           </Container>
         </div>
@@ -145,12 +145,14 @@ export default function AboutUsPage() {
                 WHO WE ARE
               </Badge>
 
-              <h2 className="fw-bold mb-3">Afghanistan Cricket Board</h2>
+              <h2 className="fw-bold mb-3">
+                Afghanistan Sports Association - Tampere, Finland
+              </h2>
 
               <p>
-                Tampere Sports is a community driven sports organization
-                bringing people together through cricket and football activities
-                in Tampere, Finland.
+                The Afghanistan Sports Association is a community driven sports
+                organization bringing people together through cricket and
+                football activities in Tampere, Finland.
               </p>
 
               <p>
