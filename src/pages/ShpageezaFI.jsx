@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 
+import { TrophyFill } from "react-bootstrap-icons";
+
 import {
   Page,
   Hero,
@@ -258,6 +260,93 @@ export default function ShpageezaFI() {
           <PlayerMeta>
             Registration closes: {formatDate(event.registrationClosesAt)}
           </PlayerMeta>
+        )}
+        <PlayerMeta>
+          Tournament: {formatDate(event.date)}
+          {" – "}
+          {formatDate(event.endDate)}
+        </PlayerMeta>
+
+        {isPast && event.champion && (
+          <div
+            className="shpageeza-champion-card"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "14px",
+              padding: "16px",
+              margin: "18px 0",
+              borderRadius: "14px",
+              border: "1px solid #e8c766",
+              background:
+                "linear-gradient(120deg, #fff8df 0%, #fff0bd 55%, #ffe6a0 100%)",
+              boxShadow: "0 4px 14px rgba(190, 145, 35, 0.13)",
+              flexWrap: "wrap",
+            }}
+          >
+            {/* Trophy icon */}
+            <div
+              style={{
+                width: "50px",
+                height: "50px",
+                minWidth: "50px",
+                borderRadius: "14px",
+                background: "linear-gradient(145deg, #e7b83f, #9b6b0d)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <TrophyFill size={25} />
+            </div>
+
+            {/* Champion details */}
+            <div style={{ flex: "1", minWidth: "120px" }}>
+              <div
+                style={{
+                  color: "#987016",
+                  fontSize: "11px",
+                  fontWeight: "800",
+                  letterSpacing: "1.4px",
+                  marginBottom: "4px",
+                }}
+              >
+                TOURNAMENT CHAMPION
+              </div>
+
+              <div
+                style={{
+                  color: "#60430c",
+                  fontSize: "20px",
+                  fontWeight: "800",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                {event.champion}
+              </div>
+
+              <small style={{ color: "#94702a" }}>
+                Congratulations to the champions!
+              </small>
+            </div>
+
+            {/* Winner badge */}
+            <span
+              style={{
+                background: "linear-gradient(135deg, #d6a52e, #9b6b0d)",
+                color: "#fff",
+                padding: "7px 13px",
+                borderRadius: "30px",
+                fontSize: "11px",
+                fontWeight: "800",
+                whiteSpace: "nowrap",
+              }}
+            >
+              <TrophyFill size={11} className="me-1" />
+              WINNER
+            </span>
+          </div>
         )}
 
         <Count>

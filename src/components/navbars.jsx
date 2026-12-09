@@ -50,65 +50,74 @@ export default function Navbar() {
   return (
     <>
       <MainNavbar expand="sm" variant="dark" collapseOnSelect>
-        <RBNavbar.Toggle aria-controls="main-navbar-nav" />
+        <Container className="navbar-container d-flex align-items-center justify-content-between">
+          {/* Logo - always visible */}
+          <img
+            src="/123.png"
+            width="65"
+            height="65"
+            alt="Logo"
+            onClick={() => navigate("/")}
+            style={{ cursor: "pointer", objectFit: "contain" }}
+          />
 
-        <Container className="d-flex justify-content-between align-items-center py-2">
-          <RBNavbar.Collapse
-            id="main-navbar-nav"
-            className="justify-content-start"
-          >
-            <img
-              src="/123.png"
-              width="90px"
-              height="90px"
-              alt="Logo"
-              onClick={() => navigate("/")}
-              style={{ cursor: "pointer" }}
-            />
+          {/* Mobile Dashboard / Login / Logout - always visible */}
+          <div className="d-flex d-sm-none mobile-nav-actions">
+            {userLoggedIn ? (
+              <>
+                <NavLink forwardedAs={Link} to="/dashboard">
+                  Dashboard
+                </NavLink>
+                <LogoutButton onClick={handleLogout}>Logout</LogoutButton>
+              </>
+            ) : (
+              <LoginButton onClick={() => setShowLogin(true)}>
+                Login
+              </LoginButton>
+            )}
+          </div>
 
-            <NavLinks>
+          {/* Hamburger */}
+          <RBNavbar.Toggle aria-controls="main-navbar-nav" />
+
+          <RBNavbar.Collapse id="main-navbar-nav">
+            <NavLinks className="main-nav-links">
               <NavLink forwardedAs={Link} to="/">
                 Home
               </NavLink>
-
               <NavLink forwardedAs={Link} to="/membership">
                 Membership
               </NavLink>
-
               <NavLink forwardedAs={Link} to="/events">
                 Events
               </NavLink>
-
               <NavLink forwardedAs={Link} to="/matches">
                 Matches
               </NavLink>
-
               <NavLink forwardedAs={Link} to="/players">
                 Players
               </NavLink>
 
               <StyledNavDropdown title="Tournaments" id="basic-nav-dropdown">
-                <NavDropdown.Item>
-                  <NavLink forwardedAs={Link} to="/teams">
-                    Teams
-                  </NavLink>
+                <NavDropdown.Item as={Link} to="/teams">
+                  Teams
                 </NavDropdown.Item>
-                <NavDropdown.Divider />
-                <NavLink forwardedAs={Link} to="/shpageeza-fi">
+                <NavDropdown.Item as={Link} to="/shpageeza-fi">
                   Shpageeza - FI
-                </NavLink>
+                </NavDropdown.Item>
               </StyledNavDropdown>
 
               <NavLink forwardedAs={Link} to="/aboutus">
                 About
               </NavLink>
-              <NavRight>
+
+              {/* Desktop / iPad actions */}
+              <NavRight className="desktop-nav-right d-none d-sm-flex">
                 {userLoggedIn ? (
                   <>
                     <NavLink forwardedAs={Link} to="/dashboard">
                       Dashboard
                     </NavLink>
-
                     <LogoutButton onClick={handleLogout}>Logout</LogoutButton>
                   </>
                 ) : (

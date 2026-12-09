@@ -618,6 +618,97 @@ footer {
   }
 }
 
+/* navbar mobile view */
+
+/* Mobile navbar */
+@media (max-width: 575.98px) {
+  .navbar-container {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .mobile-nav-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .mobile-nav-actions a,
+  .mobile-nav-actions button {
+    font-size: 11px !important;
+    padding: 7px 9px !important;
+    min-height: 36px;
+    white-space: nowrap;
+  }
+
+  .navbar-container > .navbar-toggler {
+    width: 38px;
+    height: 36px;
+    padding: 5px;
+    margin-left: 4px;
+  }
+
+  .navbar-container > .navbar-collapse {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .main-nav-links {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 8px;
+  }
+}
+
+/* iPad and desktop */
+@media (min-width: 576px) {
+  .desktop-nav-right {
+    margin-left: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-direction: row !important;
+    gap: 10px;
+  }
+}
+
+.shpageeza-champion-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.shpageeza-champion-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px rgba(190, 145, 35, 0.2) !important;
+}
+
+@media (max-width: 576px) {
+  .shpageeza-champion-card {
+    padding: 12px !important;
+    gap: 10px !important;
+  }
+
+  .shpageeza-champion-card > div:nth-child(2) {
+    min-width: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shpageeza-champion-card {
+    transition: none;
+  }
+
+  .shpageeza-champion-card:hover {
+    transform: none;
+  }
+}
+
 /* Animation */
 @keyframes fadeInUp {
   from {
