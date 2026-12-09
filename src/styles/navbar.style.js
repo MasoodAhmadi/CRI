@@ -1,40 +1,6 @@
 import styled from "styled-components";
 import { hoverGlow } from "./mixins";
-import { NavDropdown } from "react-bootstrap";
-import { Card, Nav, Navbar } from "react-bootstrap"
-/* TOP BRAND BAR */
-export const BrandBar = styled.div`
-  width: 100%;
-  background: linear-gradient(120deg, #075b35, #198754);
-
-
-  /* force same height as main navbar */
-  padding: 0.75rem 1rem;
-  height: 3.5rem;         
-  display: flex;
-  align-items: center;
-
-  /* ensure we don’t collapse on mobile */
-  @media (max-width: 550px) {
-    padding: 0.75rem 1rem;
-    height: 3.5rem;
-  }
-`;
-
-
-export const BrandRow = styled.div`
-  width: 100%;
-`;
-
-/* THREE EQUAL SECTIONS */
-export const BrandSection = styled.div`
-  flex: 1;
-  display: flex;
-  align-items: center; /* instead of margin-top */
-  justify-content: ${props => props.$align};
-
-`;
-
+import { Nav, NavDropdown, Navbar } from "react-bootstrap";
 
 export const StyledNavDropdown = styled(NavDropdown)`
   .dropdown-toggle {
@@ -89,64 +55,10 @@ export const StyledNavDropdown = styled(NavDropdown)`
   }
 `;
 
-
-/* LOGO CARD */
-export const LogoCard = styled(Card)`
-  /* shrink the logo so the brand bar stays navbar height */
-  width: 3rem;
-  height: 3rem;
-  border: none;
-  background: transparent;
-  overflow: hidden;
-  margin-bottom: 0;
-
-  @media (max-width: 550px) {
-    width: 2rem;
-    height: 2rem;
-    margin-bottom: 0;
-  }
-`;
-
-export const LogoImage = styled(Card.Img)`
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-`;
-
-/* TITLE */
-export const BrandTitle = styled.h1`
-  margin: 0; /* VERY IMPORTANT */
-  padding: 0;
-
-  font-weight: ${({ theme }) => theme.typography.weightBold};
-  color: ${({ theme }) => theme.colors.light};
-
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: center;
-
-  font-size: 1.5rem;
-  line-height: 1.1;
-
-  @media (max-width: 1024px) {
-    font-size: 1.2rem;
-  }
-
-  @media (max-width: 550px) {
-    font-size: 0.7rem;
-  }
-`;
-
-
-/* MAIN NAVBAR */
-
 export const MainNavbar = styled(Navbar)`
   background-color: ${({ theme }) => theme.colors.primary};
-  // padding: 0.75rem 1rem;
 `;
 
-/* NAV CONTAINER */
 export const NavLinks = styled(Nav)`
   display: flex;
   gap: 1.5rem;
@@ -160,7 +72,6 @@ export const NavLinks = styled(Nav)`
 `;
 
 
-/* NAV LINK */
 export const NavLink = styled(Nav.Link)`
   color: ${({ theme }) => theme.colors.light} !important;
   font-size: 1rem;
@@ -181,7 +92,6 @@ export const NavLink = styled(Nav.Link)`
   ${hoverGlow("#FFCC00")};
 `;
 
-/* RIGHT SIDE (LOGIN / LOGOUT) */
 export const NavRight = styled(Nav)`
   margin-left: auto; 
   display: flex;
@@ -194,8 +104,7 @@ export const NavRight = styled(Nav)`
 `;
 
 
-/* LOGIN BUTTON */
-export const LoginButton = styled.button`
+const AuthButton = styled.button`
   background: transparent;
   border: none;
   color: ${({ theme }) => theme.colors.light};
@@ -204,13 +113,7 @@ export const LoginButton = styled.button`
   border-radius: ${({ theme }) => theme.radius.md};
   ${hoverGlow("#FFCC00")};
 `;
-export const LogoutButton = styled.button`
-  background: transparent;
-  border: none;
-  color: ${({ theme }) => theme.colors.light};
-  font-size: 1rem;
-  padding: 0.5rem 1rem;
-  border-radius: ${({ theme }) => theme.radius.md};
-  ${hoverGlow("#FFCC00")};
-`;
+
+export const LoginButton = AuthButton;
+export const LogoutButton = AuthButton;
 

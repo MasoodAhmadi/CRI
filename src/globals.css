@@ -2,6 +2,14 @@
   background-color: #ffffff !important;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
+body.modal-open {
+  padding-right: 0 !important;
+}
+
 html,
 body,
 #root {
@@ -53,22 +61,6 @@ footer {
   margin-bottom: 0;
 }
 
-.terms-checkbox-wrapper {
-  display: inline-block;
-  padding: 0.8rem 1rem;
-  border: 1px solid #28a745;
-  border-radius: 0.75rem;
-}
-
-.terms-checkbox-wrapper .form-check-input {
-  border-color: #28a745;
-}
-
-.terms-checkbox-wrapper .form-check-input:checked {
-  background-color: #28a745;
-  border-color: #28a745;
-}
-
 .report-list-rtl {
   direction: rtl;
   text-align: right;
@@ -79,56 +71,22 @@ footer {
 
 .nav-tabs .nav-link {
   color: #000 !important;
-}
-
-.nav-tabs .nav-link.active {
-  color: #0d6efd !important;
-}
-
-.tab-title {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 200px;
-  min-width: 140px;
-  padding: 0.5rem 0.75rem;
-  border-radius: 9px;
-  color: #fff;
-  font-weight: 600;
-  text-align: center;
+  padding: 0;
+  margin-right: 0.5rem;
+  background: transparent !important;
 }
 
 .nav-tabs {
   border-bottom: none;
 }
 
-.nav-tabs .nav-link {
-  padding: 0;
-  margin-right: 0.5rem;
-  background: transparent !important;
-  /* border: 1px solid #ccc; */
-}
-
 .nav-tabs .nav-link.active {
-  /* border-color: #0d6efd !important; */
+  color: #0d6efd !important;
 }
 
 .nav-tabs .nav-link:hover,
 .nav-tabs .nav-link:focus {
-  /* border-color: #000000 !important; */
   background-color: rgb(240, 243, 242) !important;
-}
-
-.tab-title-green {
-  background-color: #009937;
-}
-
-.tab-title-black {
-  background-color: #000;
-}
-
-.tab-title-red {
-  background-color: #d80000;
 }
 
 .scroll-pulse {
@@ -283,7 +241,6 @@ footer {
 }
 
 .milestone-card,
-.gallery-card,
 .official-card,
 .activity-card {
   border-radius: 18px;
@@ -293,28 +250,10 @@ footer {
 }
 
 .milestone-card:hover,
-.gallery-card:hover,
 .official-card:hover,
 .activity-card:hover {
   transform: translateY(-6px);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
-}
-
-.gallery-image-wrapper {
-  height: 210px;
-  overflow: hidden;
-  border-radius: 18px 18px 0 0;
-}
-
-.gallery-image-wrapper img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.4s ease;
-}
-
-.gallery-card:hover .gallery-image-wrapper img {
-  transform: scale(1.06);
 }
 
 .official-avatar {
@@ -534,14 +473,6 @@ footer {
   min-width: 0;
 }
 
-.event-card-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
 .whatsapp-share {
   color: #25d366;
 }
@@ -570,13 +501,6 @@ footer {
   background: #c13584;
   color: white;
   transform: translateY(-3px);
-}
-
-.team-logo {
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
-  margin-bottom: 12px;
 }
 
 /* champion card */
@@ -623,16 +547,12 @@ footer {
 /* Mobile navbar */
 @media (max-width: 575.98px) {
   .navbar-container {
-    display: flex !important;
     flex-wrap: wrap !important;
-    justify-content: space-between !important;
-    align-items: center !important;
     gap: 6px;
     padding: 8px 12px;
   }
 
   .mobile-nav-actions {
-    display: flex !important;
     align-items: center !important;
     gap: 6px;
     margin-left: auto;
@@ -659,9 +579,7 @@ footer {
   }
 
   .main-nav-links {
-    display: flex !important;
     flex-direction: column !important;
-    align-items: center !important;
     gap: 8px;
   }
 }
@@ -669,9 +587,6 @@ footer {
 /* iPad and desktop */
 @media (min-width: 576px) {
   .desktop-nav-right {
-    margin-left: auto !important;
-    display: flex !important;
-    align-items: center !important;
     flex-direction: row !important;
     gap: 10px;
   }
