@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, X, ShieldCheck } from "lucide-react";
 import { Button, Card, Form, InputGroup } from "react-bootstrap";
 
+const SESSION_DURATION = 12 * 60 * 60 * 1000;
+
 const Login = ({ onLoginSuccess, onClose }) => {
   const navigate = useNavigate();
 
@@ -43,8 +45,14 @@ const Login = ({ onLoginSuccess, onClose }) => {
         throw new Error(data.message || "Login failed");
       }
 
+      const expiresAt = Date.now() + SESSION_DURATION;
+
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("expiresAt", String(expiresAt));
+
+      // Notify the session manager that a user has logged in.
+      window.dispatchEvent(new Event("auth-session-updated"));
 
       onLoginSuccess?.(data.user);
       onClose?.();
