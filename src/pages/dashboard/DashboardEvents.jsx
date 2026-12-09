@@ -45,6 +45,8 @@ export default function EventsPage() {
 
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteEventId, setDeleteEventId] = useState(null);
 
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
@@ -274,10 +276,6 @@ export default function EventsPage() {
 
   // DELETE EVENT
   const deleteEvent = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this event?")) {
-      return;
-    }
-
     try {
       const token = localStorage.getItem("token");
 
@@ -301,6 +299,25 @@ export default function EventsPage() {
       toast.success("Event deleted successfully!");
     } catch (error) {
       toast.error(error.message || "Unable to delete event.");
+    }
+  };
+
+  const requestDeleteEvent = (id) => {
+    setDeleteEventId(id);
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeleteEventId(null);
+  };
+
+  const confirmDeleteEvent = () => {
+    const id = deleteEventId;
+    closeDeleteModal();
+
+    if (id) {
+      deleteEvent(id);
     }
   };
 
@@ -357,7 +374,7 @@ export default function EventsPage() {
                     <Button
                       size="sm"
                       variant="danger"
-                      onClick={() => deleteEvent(event._id)}
+                      onClick={() => requestDeleteEvent(event._id)}
                     >
                       Delete
                     </Button>
@@ -381,6 +398,21 @@ export default function EventsPage() {
             handleChange={handleChange}
             handleSubmit={handleSubmit}
           />
+        </Modal>
+
+        <Modal show={showDeleteModal} onHide={closeDeleteModal} centered>
+          <Modal.Header closeButton>
+            <Modal.Title>Confirm deletion</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>Are you sure you want to delete this event?</Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={closeDeleteModal}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={confirmDeleteEvent}>
+              Yes, delete
+            </Button>
+          </Modal.Footer>
         </Modal>
       </Container>
     </Container>

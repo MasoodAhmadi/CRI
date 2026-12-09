@@ -1,4 +1,4 @@
-import countryFlags from "../utils/countryFlags";
+import TeamLogos from "../utils/TeamLogos";
 import React, { useEffect, useState } from "react";
 import PaginationComponent from "../components/pagination";
 import { Card, Container, Row, Col, Badge, Spinner } from "react-bootstrap";
@@ -58,31 +58,6 @@ export default function MatchesPage() {
             <Badge bg="dark" className="px-3 py-2 fs-6">
               Total Matches: {matches.length}
             </Badge>
-
-            <div
-              style={{
-                background: "linear-gradient(135deg, #198754, #20c997)",
-                color: "white",
-                padding: "12px 20px",
-                borderRadius: "14px",
-                fontWeight: "bold",
-                boxShadow: "0 4px 10px rgba(0,0,0,0.15)",
-              }}
-            >
-              <>
-                <img
-                  src={countryFlags.Afghanistan}
-                  alt={countryFlags.Afghanistan}
-                  style={{
-                    width: "30px",
-                    height: "20px",
-                    objectFit: "cover",
-                    borderRadius: "px",
-                  }}
-                />
-                Afghanistan Wins: {afghanistanWins}
-              </>
-            </div>
           </div>
         </div>
 
@@ -122,16 +97,18 @@ export default function MatchesPage() {
                       <Row className="align-items-center text-center mb-4">
                         <Col>
                           <div style={{ fontSize: "50px" }}>
-                            <img
-                              src={countryFlags[match.team1.name]}
-                              alt={match.team1.name}
-                              style={{
-                                width: "50px",
-                                height: "35px",
-                                objectFit: "cover",
-                                borderRadius: "6px",
-                              }}
-                            />
+                            {TeamLogos[match.team1.name] && (
+                              <img
+                                src={TeamLogos[match.team1.name]}
+                                alt={match.team1.name}
+                                style={{
+                                  width: "50px",
+                                  height: "35px",
+                                  objectFit: "contain",
+                                  borderRadius: "6px",
+                                }}
+                              />
+                            )}
                           </div>
 
                           <h6 className="fw-bold mt-2">{match.team1.name}</h6>
@@ -152,16 +129,18 @@ export default function MatchesPage() {
 
                         <Col>
                           <div style={{ fontSize: "50px" }}>
-                            <img
-                              src={countryFlags[match.team2.name]}
-                              alt={match.team2.name}
-                              style={{
-                                width: "50px",
-                                height: "35px",
-                                objectFit: "cover",
-                                borderRadius: "6px",
-                              }}
-                            />{" "}
+                            {TeamLogos[match.team2.name] && (
+                              <img
+                                src={TeamLogos[match.team2.name]}
+                                alt={match.team2.name}
+                                style={{
+                                  width: "50px",
+                                  height: "35px",
+                                  objectFit: "contain",
+                                  borderRadius: "6px",
+                                }}
+                              />
+                            )}
                           </div>
 
                           <h6 className="fw-bold mt-2">{match.team2.name}</h6>

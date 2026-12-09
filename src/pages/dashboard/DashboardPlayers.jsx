@@ -29,6 +29,8 @@ export default function PlayersManagement() {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchInputValue, setSearchInputValue] = useState("");
   const [show, setShow] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePlayerId, setDeletePlayerId] = useState(null);
   const [pageSize] = useState(10);
   const [updatingPlayerId, setUpdatingPlayerId] = useState(null);
   const [editingPlayer, setEditingPlayer] = useState(null);
@@ -201,10 +203,6 @@ export default function PlayersManagement() {
       return;
     }
 
-    if (!window.confirm("Are you sure you want to delete this player?")) {
-      return;
-    }
-
     try {
       const response = await fetch(`${API_BASE_URL}/api/players/${id}`, {
         method: "DELETE",
@@ -223,6 +221,35 @@ export default function PlayersManagement() {
     } catch (error) {
       console.error("Delete error:", error);
       alert(error.message);
+    }
+  };
+
+  const requestDeletePlayer = (id) => {
+    if (!isSuperAdmin) {
+      alert("Only superadmin can delete players.");
+      return;
+    }
+
+    if (!authToken) {
+      alert("Authentication token not found.");
+      return;
+    }
+
+    setDeletePlayerId(id);
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeletePlayerId(null);
+  };
+
+  const confirmDeletePlayer = () => {
+    const id = deletePlayerId;
+    closeDeleteModal();
+
+    if (id) {
+      onDeletePlayer(id);
     }
   };
 
@@ -461,7 +488,7 @@ export default function PlayersManagement() {
                     size="sm"
                     variant="danger"
                     disabled={!isSuperAdmin}
-                    onClick={() => onDeletePlayer(player._id)}
+                    onClick={() => requestDeletePlayer(player._id)}
                   >
                     Delete
                   </Button>
@@ -537,6 +564,24 @@ export default function PlayersManagement() {
             </Button>
           </Modal.Footer>
         </Form>
+      </Modal>
+
+      <Modal show={showDeleteModal} onHide={closeDeleteModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Confirm deletion</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Are you sure you want to delete this player? This action cannot be
+          undone.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeDeleteModal}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={confirmDeletePlayer}>
+            Yes, delete
+          </Button>
+        </Modal.Footer>
       </Modal>
     </Container>
   );

@@ -28,6 +28,7 @@ export default function UserManagement() {
   const [search, setSearch] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [userToDelete, setUserToDelete] = useState(null);
   const [form, setForm] = useState(emptyForm);
 
   const [authReady, setAuthReady] = useState(false);
@@ -250,10 +251,6 @@ export default function UserManagement() {
   const deleteUser = async (user) => {
     if (!isSuperAdmin) return;
 
-    if (!window.confirm(`Delete ${user.name}? This cannot be undone.`)) {
-      return;
-    }
-
     try {
       const response = await fetch(`${API_BASE_URL}/api/users/${user._id}`, {
         method: "DELETE",
@@ -271,6 +268,17 @@ export default function UserManagement() {
       setUsers((prev) => prev.filter((item) => item._id !== user._id));
     } catch (error) {
       alert(error.message);
+    }
+  };
+
+  const closeDeleteModal = () => setUserToDelete(null);
+
+  const confirmDeleteUser = () => {
+    const user = userToDelete;
+    closeDeleteModal();
+
+    if (user) {
+      deleteUser(user);
     }
   };
 
@@ -358,7 +366,7 @@ export default function UserManagement() {
                     <Button
                       variant="outline-danger"
                       size="sm"
-                      onClick={() => deleteUser(user)}
+                      onClick={() => setUserToDelete(user)}
                     >
                       <Trash />
                     </Button>
@@ -455,6 +463,24 @@ export default function UserManagement() {
             </Button>
           </Modal.Footer>
         </Form>
+      </Modal>
+
+      <Modal show={Boolean(userToDelete)} onHide={closeDeleteModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Confirm deletion</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Are you sure you want to delete {userToDelete?.name}? This action
+          cannot be undone.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeDeleteModal}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={confirmDeleteUser}>
+            Yes, delete
+          </Button>
+        </Modal.Footer>
       </Modal>
     </Container>
   );

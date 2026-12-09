@@ -7,22 +7,72 @@ const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   "",
 );
 
+// Retry failed requests
+const fetchWithRetry = async (url, signal, retries = 3, delay = 1500) => {
+  let lastError;
+
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      const response = await fetch(url, { signal });
+
+      if (!response.ok) {
+        let message = "Failed to load teams.";
+
+        try {
+          const result = await response.json();
+          message = result.message || message;
+        } catch {
+          // Response did not contain valid JSON
+        }
+
+        throw new Error(message);
+      }
+
+      return await response.json();
+    } catch (error) {
+      if (error.name === "AbortError") {
+        throw error;
+      }
+
+      lastError = error;
+
+      if (attempt < retries) {
+        console.warn(
+          `Teams fetch attempt ${attempt} failed. Retrying...`,
+          error.message,
+        );
+
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+  }
+
+  throw lastError;
+};
+
 export default function TeamsPage() {
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchTeams = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/events`);
-        const result = await response.json();
+        setLoading(true);
+        setError("");
 
-        if (!response.ok) {
-          throw new Error(result.message || "Failed to load teams.");
-        }
+        const result = await fetchWithRetry(
+          `${API_BASE_URL}/api/events`,
+          controller.signal,
+        );
 
-        const events = Array.isArray(result) ? result : result.data || [];
+        const events = Array.isArray(result)
+          ? result
+          : Array.isArray(result.data)
+            ? result.data
+            : [];
 
         const approvedTeams = events.flatMap((event) =>
           (event.teamRegistrations || [])
@@ -34,16 +84,24 @@ export default function TeamsPage() {
             })),
         );
 
-        setTeams(approvedTeams);
+        if (!controller.signal.aborted) {
+          setTeams(approvedTeams);
+        }
       } catch (err) {
-        console.error("Fetch teams error:", err);
-        setError(err.message || "Unable to load teams.");
+        if (err.name !== "AbortError" && !controller.signal.aborted) {
+          console.error("Fetch teams error:", err);
+          setError(err.message || "Unable to load teams.");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchTeams();
+
+    return () => controller.abort();
   }, []);
 
   const getTeamLogo = (teamName) => {
@@ -72,6 +130,7 @@ export default function TeamsPage() {
         {loading ? (
           <div className="text-center py-5">
             <Spinner animation="border" variant="success" />
+            <p className="text-muted mt-2">Loading teams...</p>
           </div>
         ) : error ? (
           <div className="text-center text-danger py-5">{error}</div>

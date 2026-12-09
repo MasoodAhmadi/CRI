@@ -1,30 +1,16 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import {
-  Page,
-  Container,
-  Header,
-  Eyebrow,
-  Title,
-  Description,
-  EventInfo,
-  InfoItem,
-  FormCard,
-  FormTitle,
-  FormDescription,
-  Form,
-  FieldGrid,
-  Field,
-  Label,
-  Input,
-  Select,
-  SubmitButton,
-  Message,
-  Loading,
-  BackLink,
-  ClosedMessage,
-} from "../styles/eventRegistration.style";
+import { BackLink, ClosedMessage } from "../styles/eventRegistration.style";
+import { Message, Loading } from "../styles/eventRegistration.style";
+import { Input, Select, SubmitButton } from "../styles/eventRegistration.style";
+import { Form, FieldGrid, Field } from "../styles/eventRegistration.style";
+import { InfoItem, Label } from "../styles/eventRegistration.style";
+import { Description, EventInfo } from "../styles/eventRegistration.style";
+import { Eyebrow, Title } from "../styles/eventRegistration.style";
+import { Page, Container, Header } from "../styles/eventRegistration.style";
+import { FormDescription } from "../styles/eventRegistration.style";
+import { FormCard, FormTitle } from "../styles/eventRegistration.style";
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 

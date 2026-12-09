@@ -1,6 +1,6 @@
 import { image3 } from "../utils/links";
 import { useNavigate } from "react-router-dom";
-import countryFlags from "../utils/countryFlags";
+import countryFlags from "../utils/TeamLogos";
 import React, { useEffect, useState } from "react";
 import { Row, Col, Spinner } from "react-bootstrap";
 import { Receipt, ArrowRight } from "react-bootstrap-icons";
@@ -188,16 +188,18 @@ export default function Content() {
 
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="text-center flex-fill">
-                        <img
-                          src={countryFlags[match.team1?.name]}
-                          alt={match.team1?.name || "Team 1"}
-                          style={{
-                            width: 48,
-                            height: 32,
-                            objectFit: "cover",
-                            borderRadius: 5,
-                          }}
-                        />
+                        {countryFlags[match.team1?.name] && (
+                          <img
+                            src={countryFlags[match.team1?.name]}
+                            alt={match.team1?.name || "Team 1"}
+                            style={{
+                              width: 48,
+                              height: 32,
+                              objectFit: "contain",
+                              borderRadius: 5,
+                            }}
+                          />
+                        )}
                         <h6 className="fw-bold mt-2 mb-2">
                           {match.team1?.name}
                         </h6>
@@ -207,16 +209,18 @@ export default function Content() {
                       <div className="fw-bold text-secondary px-2">VS</div>
 
                       <div className="text-center flex-fill">
-                        <img
-                          src={countryFlags[match.team2?.name]}
-                          alt={match.team2?.name || "Team 2"}
-                          style={{
-                            width: 48,
-                            height: 32,
-                            objectFit: "cover",
-                            borderRadius: 5,
-                          }}
-                        />
+                        {countryFlags[match.team2?.name] && (
+                          <img
+                            src={countryFlags[match.team2?.name]}
+                            alt={match.team2?.name || "Team 2"}
+                            style={{
+                              width: 48,
+                              height: 32,
+                              objectFit: "contain",
+                              borderRadius: 5,
+                            }}
+                          />
+                        )}
                         <h6 className="fw-bold mt-2 mb-2">
                           {match.team2?.name}
                         </h6>

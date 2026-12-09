@@ -144,6 +144,7 @@ export default function TeamManagement() {
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState(null);
   const [editForm, setEditForm] = useState(initialTeamForm);
+  const [teamToDelete, setTeamToDelete] = useState(null);
 
   const [teamFilter, setTeamFilter] = useState("All");
 
@@ -428,12 +429,6 @@ export default function TeamManagement() {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${team.teamName}"?`,
-    );
-
-    if (!confirmed) return;
-
     try {
       setSaving(true);
 
@@ -462,6 +457,17 @@ export default function TeamManagement() {
       toast.error(err.message || "Failed to delete team.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const closeDeleteModal = () => setTeamToDelete(null);
+
+  const confirmDeleteTeam = () => {
+    const team = teamToDelete;
+    closeDeleteModal();
+
+    if (team) {
+      handleDeleteTeam(team);
     }
   };
 
@@ -766,7 +772,7 @@ export default function TeamManagement() {
                                 <TeamActionButton
                                   variant="outline-danger"
                                   title="Delete team"
-                                  onClick={() => handleDeleteTeam(team)}
+                                  onClick={() => setTeamToDelete(team)}
                                   disabled={saving}
                                 >
                                   <Trash />
@@ -849,6 +855,24 @@ export default function TeamManagement() {
             </TeamFormGrid>
           </Form>
         </Modal.Body>
+      </Modal>
+
+      <Modal show={Boolean(teamToDelete)} onHide={closeDeleteModal} centered>
+        <Modal.Header closeButton>
+          <Modal.Title>Confirm deletion</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          Are you sure you want to delete "{teamToDelete?.teamName}"? This
+          action cannot be undone.
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={closeDeleteModal}>
+            Cancel
+          </Button>
+          <Button variant="danger" onClick={confirmDeleteTeam}>
+            Yes, delete
+          </Button>
+        </Modal.Footer>
       </Modal>
     </TeamPage>
   );

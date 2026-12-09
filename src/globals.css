@@ -720,3 +720,166 @@ footer {
     transform: translateY(0);
   }
 }
+
+.match-editor-card {
+  overflow: hidden;
+  border: 1px solid #e5eee8;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 36px rgba(16, 58, 38, 0.12);
+}
+
+.match-editor-header {
+  padding: 24px 28px;
+  color: #fff;
+  background: linear-gradient(120deg, #075b35, #198754);
+}
+
+.match-editor-header h5 {
+  margin: 4px 0 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.match-editor-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.match-editor-eyebrow {
+  color: #d3f0dd;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.match-editor-body {
+  padding: 26px 28px 28px;
+  background: #f8fbf9;
+}
+
+.match-team-panel {
+  height: 100%;
+  padding: 20px;
+  border: 1px solid #e1ebe4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(21, 64, 42, 0.06);
+}
+
+.match-team-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.match-team-number {
+  display: inline-flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  color: #087343;
+  background: #e8f5ed;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.match-team-panel-heading h6 {
+  margin: 0 0 3px;
+  color: #183b2a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.match-team-panel-heading p {
+  margin: 0;
+  color: #738178;
+  font-size: 0.8rem;
+}
+
+.match-field-control {
+  min-height: 46px;
+  border: 1px solid #dce7df;
+  border-radius: 10px;
+  background-color: #fff;
+  box-shadow: 0 2px 6px rgba(22, 56, 38, 0.035);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.match-field-control:focus {
+  border-color: #2b9660;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.14);
+}
+
+.match-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2ebe5;
+}
+
+.match-primary-button,
+.match-cancel-button {
+  min-width: 130px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 650;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.match-primary-button {
+  border: 0;
+  background: linear-gradient(120deg, #087343, #198754);
+  box-shadow: 0 5px 14px rgba(25, 135, 84, 0.22);
+}
+
+.match-primary-button:not(:disabled):hover {
+  transform: translateY(-1px);
+  background: linear-gradient(120deg, #06643a, #157748);
+  box-shadow: 0 8px 18px rgba(25, 135, 84, 0.28);
+}
+
+.match-primary-button:disabled {
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.match-cancel-button {
+  border: 1px solid #dce7df;
+  color: #526258;
+  background: #fff;
+}
+
+.match-cancel-button:hover {
+  border-color: #c5d5ca;
+  color: #273c2f;
+  background: #f1f6f3;
+}
+
+@media (max-width: 576px) {
+  .match-editor-header {
+    padding: 20px;
+  }
+
+  .match-editor-body {
+    padding: 18px;
+  }
+
+  .match-team-panel {
+    padding: 16px;
+  }
+
+  .match-form-actions > button {
+    flex: 1 1 100%;
+  }
+}
