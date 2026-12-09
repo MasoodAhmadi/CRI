@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import BreadCrump from "../../components/breadCrump";
-import { PlusLg, Pencil, Trash } from "react-bootstrap-icons";
+import { ArrowLeft, PlusLg, Pencil, Trash } from "react-bootstrap-icons";
 import React, { useCallback, useEffect, useState } from "react";
 import { Modal, Badge, Spinner, InputGroup } from "react-bootstrap";
 import { Container, Row, Col, Card, Button, Form } from "react-bootstrap";
+import { TeamPageButton } from "../../styles/teams.style";
 
 const API_BASE_URL = (
   import.meta.env.VITE_BACKEND_URL || "no backend service working!"
@@ -303,12 +304,21 @@ export default function UserManagement() {
           </p>
         </div>
 
-        {isSuperAdmin && (
-          <Button variant="success" onClick={openAddModal}>
-            <PlusLg className="me-2" />
-            Add User
-          </Button>
-        )}
+        <div className="d-flex flex-column align-items-end gap-2">
+          <TeamPageButton
+            variant="outline-secondary"
+            onClick={() => navigate("/dashboard")}
+          >
+            <ArrowLeft className="me-2" />
+            Back to Dashboard
+          </TeamPageButton>
+          {isSuperAdmin && (
+            <Button variant="success" onClick={openAddModal}>
+              <PlusLg className="me-2" />
+              Add User
+            </Button>
+          )}
+        </div>
       </div>
 
       <InputGroup className="mb-4">

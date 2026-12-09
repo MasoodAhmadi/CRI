@@ -98,6 +98,9 @@ export default function Navbar() {
                 Players
               </NavLink>
 
+              <NavLink forwardedAs={Link} to="/aboutus">
+                About
+              </NavLink>
               <StyledNavDropdown title="Tournaments" id="basic-nav-dropdown">
                 <NavDropdown.Item as={Link} to="/teams">
                   Teams
@@ -106,10 +109,6 @@ export default function Navbar() {
                   Shpageeza - FI
                 </NavDropdown.Item>
               </StyledNavDropdown>
-
-              <NavLink forwardedAs={Link} to="/aboutus">
-                About
-              </NavLink>
 
               {/* Desktop / iPad actions */}
               <NavRight className="desktop-nav-right d-none d-sm-flex">

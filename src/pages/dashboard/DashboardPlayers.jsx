@@ -2,13 +2,14 @@ import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { paginate } from "../../utils/paginate";
 import MembershipPage from "../MembershipPage";
-import { PlusLg } from "react-bootstrap-icons";
+import { ArrowLeft, PlusLg } from "react-bootstrap-icons";
 import BreadCrump from "../../components/breadCrump";
 import useWindowSize from "../../utils/useWindowsSize";
 import { Col, Card, Modal, Table } from "react-bootstrap";
 import { Form, Button, Container } from "react-bootstrap";
 import PaginationComponent from "../../components/pagination";
 import { Row, Badge } from "react-bootstrap";
+import { TeamPageButton } from "../../styles/teams.style";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,
@@ -346,7 +347,7 @@ export default function PlayersManagement() {
       </Card>
 
       {/* PAGE HEADER */}
-      <div className="d-flex justify-content-between align-items-center">
+      <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
         <div>
           <h1>Player Management</h1>
           <p>
@@ -355,9 +356,18 @@ export default function PlayersManagement() {
           </p>
         </div>
 
-        <Badge bg={isSuperAdmin ? "success" : "secondary"}>
-          {isSuperAdmin ? "Superadmin" : "Normal User"}
-        </Badge>
+        <div className="d-flex align-items-center gap-3">
+          <Badge bg={isSuperAdmin ? "success" : "secondary"}>
+            {isSuperAdmin ? "Superadmin" : "Normal User"}
+          </Badge>
+          <TeamPageButton
+            variant="outline-secondary"
+            onClick={() => navigate("/dashboard")}
+          >
+            <ArrowLeft className="me-2" />
+            Back to Dashboard
+          </TeamPageButton>
+        </div>
       </div>
 
       {/* SEARCH AND ADD PLAYER */}

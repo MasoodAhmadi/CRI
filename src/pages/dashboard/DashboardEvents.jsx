@@ -1,9 +1,12 @@
 import { toast } from "react-toastify";
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowLeft } from "react-bootstrap-icons";
 import BreadCrump from "../../components/breadCrump";
 import { Button, Spinner, Modal } from "react-bootstrap";
 import { Container, Row, Col, Card } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
+import { TeamPageButton } from "../../styles/teams.style";
 
 const initialForm = {
   title: "",
@@ -40,6 +43,7 @@ const formatDateInput = (date) => {
 };
 
 export default function EventsPage() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -337,7 +341,16 @@ export default function EventsPage() {
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h2>Event Management</h2>
 
-          <Button onClick={openCreate}>+ Create Event</Button>
+          <div className="d-flex flex-column align-items-end gap-2">
+            <TeamPageButton
+              variant="outline-secondary"
+              onClick={() => navigate("/dashboard")}
+            >
+              <ArrowLeft className="me-2" />
+              Back to Dashboard
+            </TeamPageButton>
+            <Button onClick={openCreate}>+ Create Event</Button>
+          </div>
         </div>
 
         <Row>

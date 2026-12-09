@@ -866,6 +866,79 @@ footer {
   background: #f1f6f3;
 }
 
+.home-match-card {
+  border: 1px solid #e0ece3 !important;
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      rgba(255, 255, 255, 0.62),
+      transparent 42%
+    ),
+    linear-gradient(145deg, #e6f4e9 0%, #d2ead9 100%);
+  box-shadow: 0 8px 24px rgba(25, 70, 43, 0.1);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.home-match-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(25, 70, 43, 0.16);
+}
+
+.home-match-card-header {
+  border: 0;
+  padding: 14px 20px;
+  color: #fff;
+  background: linear-gradient(120deg, #075b35, #198754);
+}
+
+.match-history-result {
+  border: 1px solid #d8ebde;
+  background: linear-gradient(135deg, #f1faf3, #e1f2e7);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.match-winner-icon {
+  color: #b8860b;
+  font-size: 0.9rem;
+  vertical-align: baseline;
+  filter: drop-shadow(0 1px 1px rgba(120, 83, 0, 0.2));
+}
+
+/* player card */
+.player-avatar {
+  width: 150px;
+  height: 150px;
+  min-width: 150px;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #eaf2ff;
+  border: 4px solid #ffffff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+.player-avatar-image,
+.player-avatar-fallback img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.player-avatar-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (max-width: 576px) {
   .match-editor-header {
     padding: 20px;

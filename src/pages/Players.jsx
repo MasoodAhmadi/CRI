@@ -1,8 +1,9 @@
 import PlayerCard from "../components/playercard";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import PlayerModal from "../components/playermodal";
 import { SquadCount, PlayersGrid } from "../styles/players.style";
 import { SquadContainer, SquadHeader } from "../styles/players.style";
+import { useLocation } from "react-router-dom";
 
 const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL ||
@@ -10,45 +11,157 @@ const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL_2 ||
   "no backend service working!";
 
+const sleep = (ms, signal) =>
+  new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+
+    const timer = setTimeout(resolve, ms);
+
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(new DOMException("Aborted", "AbortError"));
+      },
+      { once: true },
+    );
+  });
+
+const fetchWithRetry = async (url, signal, attempts = 3) => {
+  let lastError;
+
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+
+    const controller = new AbortController();
+    let timedOut = false;
+
+    const abortRequest = () => controller.abort();
+
+    signal?.addEventListener("abort", abortRequest, { once: true });
+
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, 15000);
+
+    try {
+      if (!API_BASE_URL) {
+        throw new Error("Backend URL is not configured.");
+      }
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        cache: "no-store",
+        signal: controller.signal,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const error = new Error(
+          data.message ||
+            data.error ||
+            `Players API failed: ${response.status}`,
+        );
+
+        if (response.status < 500 && response.status !== 429) {
+          error.noRetry = true;
+        }
+
+        throw error;
+      }
+
+      return data;
+    } catch (error) {
+      if (signal?.aborted) {
+        throw new DOMException("Aborted", "AbortError");
+      }
+
+      lastError = timedOut ? new Error("Players request timed out.") : error;
+
+      if (
+        error.noRetry ||
+        error.message === "Backend URL is not configured." ||
+        attempt === attempts
+      ) {
+        throw lastError;
+      }
+
+      console.warn(
+        `Players request failed. Retry ${attempt}/${attempts}:`,
+        lastError.message,
+      );
+    } finally {
+      clearTimeout(timeout);
+      signal?.removeEventListener("abort", abortRequest);
+    }
+
+    await sleep(attempt * 1500, signal);
+  }
+
+  throw lastError || new Error("Unable to load players.");
+};
+
 const PlayersPage = () => {
   const [players, setPlayers] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchPlayers = async () => {
+  const location = useLocation();
+
+  const fetchPlayers = useCallback(async (signal) => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_BASE_URL}/api/players`);
+      const result = await fetchWithRetry(
+        `${API_BASE_URL}/api/players`,
+        signal,
+        3,
+      );
 
-      if (!response.ok) {
-        throw new Error("Failed to fetch players");
+      if (!result.success) {
+        throw new Error(result.message || "Could not load players.");
       }
 
-      const result = await response.json();
-
-      if (result.success) {
+      if (!signal.aborted) {
         const approvedPlayers = (result.data || []).filter(
           (player) => player.status === "Approved",
         );
 
         setPlayers(approvedPlayers);
-      } else {
-        throw new Error(result.message || "Could not load players");
+        setError("");
       }
     } catch (err) {
+      if (err.name === "AbortError") return;
+
       console.error("Player fetch error:", err);
-      setError(err.message);
+
+      if (!signal.aborted) {
+        setError(err.message || "Failed to fetch players.");
+      }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) {
+        setLoading(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchPlayers();
-  }, []);
+    const controller = new AbortController();
+
+    fetchPlayers(controller.signal);
+
+    return () => controller.abort();
+  }, [location.pathname, fetchPlayers]);
 
   return (
     <>

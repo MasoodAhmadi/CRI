@@ -6,6 +6,7 @@ import { Row, Col, Spinner } from "react-bootstrap";
 import { Receipt, ArrowRight } from "react-bootstrap-icons";
 import { Calendar2CheckFill, PeopleFill } from "react-bootstrap-icons";
 import { Container, Card as BootstrapCard, Badge } from "react-bootstrap";
+import TeamLogo from "./teamLogo";
 
 export default function Content() {
   const navigate = useNavigate();
@@ -179,7 +180,7 @@ export default function Content() {
           <Row className="g-3">
             {matches.map((match) => (
               <Col lg={4} md={6} sm={12} key={match._id}>
-                <BootstrapCard className="border-0 h-100 shadow-sm rounded-4">
+                <BootstrapCard className="home-match-card border-0 h-100 rounded-4">
                   <BootstrapCard.Body className="p-3 p-md-4">
                     <div className="d-flex justify-content-between mb-4">
                       <Badge bg="success">{match.format}</Badge>
@@ -188,18 +189,7 @@ export default function Content() {
 
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="text-center flex-fill">
-                        {countryFlags[match.team1?.name] && (
-                          <img
-                            src={countryFlags[match.team1?.name]}
-                            alt={match.team1?.name || "Team 1"}
-                            style={{
-                              width: 48,
-                              height: 32,
-                              objectFit: "contain",
-                              borderRadius: 5,
-                            }}
-                          />
-                        )}
+                        <TeamLogo teamName={match.team1?.name} />
                         <h6 className="fw-bold mt-2 mb-2">
                           {match.team1?.name}
                         </h6>
@@ -209,7 +199,8 @@ export default function Content() {
                       <div className="fw-bold text-secondary px-2">VS</div>
 
                       <div className="text-center flex-fill">
-                        {countryFlags[match.team2?.name] && (
+                        <TeamLogo teamName={match.team2?.name} />
+                        {/* {countryFlags[match.team2?.name] && (
                           <img
                             src={countryFlags[match.team2?.name]}
                             alt={match.team2?.name || "Team 2"}
@@ -220,7 +211,7 @@ export default function Content() {
                               borderRadius: 5,
                             }}
                           />
-                        )}
+                        )} */}
                         <h6 className="fw-bold mt-2 mb-2">
                           {match.team2?.name}
                         </h6>

@@ -1,11 +1,12 @@
+
 const TeamLogos = {
     Amo: "/amo.png",
     Spenghar: "/spenghar.png",
     "Mis-e-ainak": "/ainak.png",
     Pamir: "/pamir.png",
-    Boost: null,
+    Boost: "/boost.png",
     "Kabul eagle": null,
-    "Band-e-amir": "/band.png",
+    "Band-e-amir": null,
 };
 
 export default TeamLogos;

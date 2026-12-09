@@ -57,44 +57,48 @@ export const PlayersGrid = styled.div`
 `;
 
 export const PlayerCardWrapper = styled.div`
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
+  width: 100%;
+  background: #d2ddf7;
+  border-radius: 18px;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
   cursor: pointer;
-  transition: 0.3s;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
   }
 `;
 
 export const PlayerImage = styled.div`
-  height: 250px;
+  width: 100%;
+  height: auto;
+  min-height: unset;
+  background: transparent !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   position: relative;
-  background: #dbeafe;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  @media (max-width: 650px) {
-    height: 180px;
-  }
+  margin: 0 auto 20px;
+  padding: 0;
 `;
 
 export const JerseyNumber = styled.span`
   position: absolute;
-  top: 12px;
-  right: 12px;
-  background: #1d4ed8;
+  top: 5px;
+  right: 5px;
+  background: #0d6efd;
   color: white;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-weight: bold;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 2;
 `;
 
 export const PlayerInfo = styled.div`
