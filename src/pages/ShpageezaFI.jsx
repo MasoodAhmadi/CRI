@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 import { TrophyFill } from "react-bootstrap-icons";
+import PaginationComponent from "../components/pagination";
 
 import {
   Page,
@@ -26,15 +27,17 @@ import {
   TeamList,
   TeamItem,
 } from "../styles/tournaments.style.js";
-
+import { useNavigate, useParams } from "react-router-dom";
 const API_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
 export default function ShpageezaFI() {
   const [activeTab, setActiveTab] = useState("current");
-
+  const navigate = useNavigate();
   const [currentEvents, setCurrentEvents] = useState([]);
   const [pastEvents, setPastEvents] = useState([]);
-
+  const [playerPages, setPlayerPages] = useState({});
+  const PLAYERS_PER_PAGE = 5;
+  const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -177,30 +180,60 @@ export default function ShpageezaFI() {
     );
   };
 
-  const renderPlayers = (registrations = []) => {
+  const renderPlayers = (registrations = [], eventId) => {
     if (!registrations.length) {
       return <EmptyState>No registered players yet.</EmptyState>;
     }
 
+    const totalPages = Math.ceil(registrations.length / PLAYERS_PER_PAGE);
+
+    const currentPage = Math.min(playerPages[eventId] || 1, totalPages);
+
+    const startIndex = (currentPage - 1) * PLAYERS_PER_PAGE;
+
+    const visiblePlayers = registrations.slice(
+      startIndex,
+      startIndex + PLAYERS_PER_PAGE,
+    );
+
+    const changePage = (page) => {
+      setPlayerPages((prev) => ({
+        ...prev,
+        [eventId]: page,
+      }));
+    };
+
     return (
-      <PlayerGrid>
-        {registrations.map((player, index) => (
-          <PlayerCard key={player._id || index}>
-            <PlayerName>{player.name}</PlayerName>
+      <>
+        <PlayerGrid>
+          {visiblePlayers.map((player, index) => (
+            <PlayerCard key={player._id || `${eventId}-${startIndex + index}`}>
+              <PlayerName>{player.name}</PlayerName>
 
-            <PlayerMeta>
-              #{player.jerseyNumber ?? "—"} ·{" "}
-              {player.city || "City not provided"}
-            </PlayerMeta>
+              <PlayerMeta>
+                #{player.jerseyNumber ?? "—"} ·{" "}
+                {player.city || "City not provided"}
+              </PlayerMeta>
 
-            <PlayerMeta>{player.role || "Player"}</PlayerMeta>
+              <PlayerMeta>{player.role || "Player"}</PlayerMeta>
 
-            <Status status={player.status}>{player.status || "Pending"}</Status>
-          </PlayerCard>
-        ))}
-      </PlayerGrid>
+              <Status status={player.status}>
+                {player.status || "Pending"}
+              </Status>
+            </PlayerCard>
+          ))}
+        </PlayerGrid>
+
+        <PaginationComponent
+          pageSize={PLAYERS_PER_PAGE}
+          itemsCount={registrations.length}
+          currentPage={currentPage}
+          onPageChange={changePage}
+        />
+      </>
     );
   };
+
   const renderTeams = (teams = []) => {
     if (!teams.length) {
       return <EmptyState>No registered teams yet.</EmptyState>;
@@ -355,9 +388,25 @@ export default function ShpageezaFI() {
           {event.teamRegistrations?.length || 0} registered teams
         </Count>
 
-        <SectionTitle>Registered Players</SectionTitle>
-        {renderPlayers(event.playerRegistrations)}
+        <div className="registered-players-heading">
+          <SectionTitle>Registered Players</SectionTitle>
+          <button
+            type="button"
+            className="view-all-players-btn"
+            onClick={() => navigate(`/events/${event._id}/playerlist`)}
+          >
+            <span className="players-btn-icon">
+              <i className="bi bi-people-fill"></i>
+            </span>
 
+            <span>View All Players</span>
+
+            <i className="bi bi-arrow-up-right players-btn-arrow"></i>
+          </button>
+        </div>
+
+        {/* {renderPlayers(event.playerRegistrations, event._id)} */}
+        {renderPlayers(event.playerRegistrations, event._id)}
         <SectionTitle>Registered Teams</SectionTitle>
         {renderTeams(event.teamRegistrations)}
       </details>
