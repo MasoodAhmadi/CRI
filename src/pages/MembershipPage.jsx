@@ -24,6 +24,70 @@ export default function MembershipPage() {
   const [showTermsModal, setShowTermsModal] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
 
+  // State for photo upload
+  const [photo, setPhoto] = useState("");
+  const [photoPublicId, setPhotoPublicId] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const uploadPlayerPhoto = async (file) => {
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Image must be smaller than 5 MB.");
+      return;
+    }
+
+    const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+    const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+    if (!cloudName || !uploadPreset) {
+      alert("Cloudinary is not configured correctly.");
+      return;
+    }
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append(
+      "upload_preset",
+      import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
+    );
+    formData.append("folder", "players");
+
+    try {
+      setUploadingPhoto(true);
+
+      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+        {
+          method: "POST",
+          body: formData,
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error?.message || "Photo upload failed.");
+      }
+
+      setPhoto(data.secure_url);
+      setPhotoPublicId(data.public_id);
+    } catch (error) {
+      console.error("Photo upload error:", error);
+      alert(error.message);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -51,6 +115,10 @@ export default function MembershipPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (uploadingPhoto) {
+      setMessage("Please wait until your photo upload is complete.");
+      return;
+    }
 
     setLoading(true);
     setMessage("");
@@ -72,6 +140,8 @@ export default function MembershipPage() {
         city: form.city.trim(),
         role: form.role,
         jerseyNumber: Number(form.jerseyNumber),
+        photo,
+        photoPublicId,
       };
 
       if (!import.meta.env.VITE_BACKEND_URL) {
@@ -275,7 +345,7 @@ export default function MembershipPage() {
 
                     <Col md={6}>
                       <Form.Group className="mb-3">
-                        <Form.Label>Jersey Number*</Form.Label>
+                        {/* <Form.Label>Jersey Number*</Form.Label> */}
                         <Form.Control
                           type="number"
                           name="jerseyNumber"
@@ -288,6 +358,139 @@ export default function MembershipPage() {
                           {errors.jerseyNumber}
                         </Form.Control.Feedback>
                       </Form.Group>
+                    </Col>
+                    <Col md={6}>
+                      <div className="mb-4">
+                        <label className="form-label fw-semibold mb-2">
+                          Player Photo
+                          <span className="text-muted fw-normal ms-1">
+                            (Optional)
+                          </span>
+                        </label>
+
+                        {photo ? (
+                          <div className="player-photo-preview">
+                            <div className="player-photo-avatar">
+                              <img src={photo} alt="Player preview" />
+                            </div>
+
+                            <div className="player-photo-info">
+                              <h6 className="mb-1">
+                                Photo uploaded successfully
+                              </h6>
+                              <p className="text-muted small mb-3">
+                                Your player profile photo is ready.
+                              </p>
+
+                              <div className="d-flex flex-wrap gap-2">
+                                <label className="btn btn-primary btn-sm mb-0">
+                                  <i className="bi bi-arrow-repeat me-1"></i>
+                                  Replace Photo
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    hidden
+                                    disabled={uploadingPhoto}
+                                    onChange={(e) => {
+                                      uploadPlayerPhoto(e.target.files?.[0]);
+                                      e.target.value = "";
+                                    }}
+                                  />
+                                </label>
+
+                                <button
+                                  type="button"
+                                  className="btn btn-outline-danger btn-sm"
+                                  onClick={() => {
+                                    setPhoto("");
+                                    setPhotoPublicId("");
+                                  }}
+                                  disabled={uploadingPhoto}
+                                >
+                                  <i className="bi bi-trash3 me-1"></i>
+                                  Remove
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="player-photo-check">
+                              <i className="bi bi-check-lg"></i>
+                            </div>
+                          </div>
+                        ) : (
+                          <label
+                            className={`player-upload-zone ${
+                              isDragging ? "drag-active" : ""
+                            } ${uploadingPhoto ? "uploading" : ""}`}
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              if (!uploadingPhoto) setIsDragging(true);
+                            }}
+                            onDragLeave={(e) => {
+                              e.preventDefault();
+                              setIsDragging(false);
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              setIsDragging(false);
+
+                              if (!uploadingPhoto) {
+                                uploadPlayerPhoto(e.dataTransfer.files?.[0]);
+                              }
+                            }}
+                          >
+                            <input
+                              type="file"
+                              accept="image/*"
+                              hidden
+                              disabled={uploadingPhoto}
+                              onChange={(e) => {
+                                uploadPlayerPhoto(e.target.files?.[0]);
+                                e.target.value = "";
+                              }}
+                            />
+
+                            <div className="player-upload-icon">
+                              <i
+                                className={`bi ${
+                                  uploadingPhoto
+                                    ? "bi-cloud-arrow-up"
+                                    : "bi-person-bounding-box"
+                                }`}
+                              ></i>
+                            </div>
+
+                            <h6 className="mt-3 mb-2">
+                              {uploadingPhoto
+                                ? "Uploading your photo..."
+                                : isDragging
+                                  ? "Drop your photo here"
+                                  : "Upload player photo"}
+                            </h6>
+
+                            <p className="text-muted small mb-3">
+                              Drag and drop your image here, or{" "}
+                              <span className="upload-browse">
+                                browse files
+                              </span>
+                            </p>
+
+                            <div className="upload-file-info">
+                              <span>
+                                <i className="bi bi-image me-1"></i> JPG, PNG,
+                                WEBP
+                              </span>
+                              <span>Maximum 5 MB</span>
+                            </div>
+
+                            {uploadingPhoto && (
+                              <div className="upload-progress">
+                                <div className="upload-progress-bar"></div>
+                              </div>
+                            )}
+                          </label>
+                        )}
+                      </div>
                     </Col>
                   </Row>
 
@@ -323,7 +526,7 @@ export default function MembershipPage() {
 
                   <Button
                     type="submit"
-                    disabled={loading || !acceptedTerms}
+                    disabled={loading || uploadingPhoto || !acceptedTerms}
                     style={{
                       backgroundColor: "#28a745",
                       borderColor: "#28a745",

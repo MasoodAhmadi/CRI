@@ -110,12 +110,11 @@ const fetchWithRetry = async (url, signal, attempts = 3) => {
 };
 
 const PlayersPage = () => {
+  const location = useLocation();
   const [players, setPlayers] = useState([]);
   const [selectedPlayer, setSelectedPlayer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const location = useLocation();
 
   const fetchPlayers = useCallback(async (signal) => {
     try {

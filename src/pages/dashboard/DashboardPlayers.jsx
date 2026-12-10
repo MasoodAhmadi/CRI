@@ -64,6 +64,7 @@ export default function PlayersManagement() {
 
       const result = await response.json().catch(() => ({}));
       const playerData = Array.isArray(result) ? result : result.data;
+      console.log("Fetched Players:", playerData);
 
       if (
         !response.ok ||
@@ -138,6 +139,8 @@ export default function PlayersManagement() {
 
   const paginatedPlayers = paginate(filteredPlayers, currentPage, pageSize);
 
+  // console.log("Filtered Players:", filteredPlayers);
+  // console.log("Paginated Players:", paginatedPlayers);
   // Update player status - SUPERADMIN ONLY
   const updatePlayerStatus = async (id, newStatus) => {
     if (!isSuperAdmin) {
