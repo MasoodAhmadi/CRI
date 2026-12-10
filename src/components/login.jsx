@@ -4,8 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { Eye, EyeOff, X, ShieldCheck } from "lucide-react";
 import { Button, Card, Form, InputGroup } from "react-bootstrap";
 
-const SESSION_DURATION = 12 * 60 * 60 * 1000;
-
 const Login = ({ onLoginSuccess, onClose }) => {
   const navigate = useNavigate();
 
@@ -45,8 +43,7 @@ const Login = ({ onLoginSuccess, onClose }) => {
         throw new Error(data.message || "Login failed");
       }
 
-      const expiresAt = Date.now() + SESSION_DURATION;
-
+      const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
       localStorage.setItem("expiresAt", String(expiresAt));

@@ -461,7 +461,7 @@ Discover more about this event: ${eventUrl}`;
             {upcomingEvents.length > 0 ? (
               <Row className="g-3">
                 {upcomingEvents.map((event) => (
-                  <EventCard event={event} upcoming={true} key={event.id} />
+                  <EventCard key={event.id} event={event} upcoming={true} />
                 ))}
               </Row>
             ) : (
@@ -498,7 +498,7 @@ Discover more about this event: ${eventUrl}`;
             {pastEvents.length > 0 ? (
               <Row className="g-3">
                 {pastEvents.map((event) => (
-                  <EventCard event={event} upcoming={false} key={event.id} />
+                  <EventCard key={event.id} event={event} upcoming={false} />
                 ))}
               </Row>
             ) : (
