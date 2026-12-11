@@ -130,12 +130,12 @@ export const PlayerCard = styled.article`
 `;
 
 export const PlayerPhoto = styled.img`
-    width: 82px;
-    height: 82px;
-    object-fit: cover;
+    width: 85px;
+    height: 85px;
     border-radius: 50%;
-    background: #edf3eb;
-    margin-bottom: 12px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto 12px;
 `;
 
 export const PlayerName = styled.h3`

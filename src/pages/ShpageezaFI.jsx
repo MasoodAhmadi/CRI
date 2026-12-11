@@ -186,9 +186,7 @@ export default function ShpageezaFI() {
     }
 
     const totalPages = Math.ceil(registrations.length / PLAYERS_PER_PAGE);
-
     const currentPage = Math.min(playerPages[eventId] || 1, totalPages);
-
     const startIndex = (currentPage - 1) * PLAYERS_PER_PAGE;
 
     const visiblePlayers = registrations.slice(
@@ -208,12 +206,24 @@ export default function ShpageezaFI() {
         <PlayerGrid>
           {visiblePlayers.map((player, index) => (
             <PlayerCard key={player._id || `${eventId}-${startIndex + index}`}>
-              <PlayerName>{player.name}</PlayerName>
+              {player.photo ? (
+                <PlayerPhoto
+                  src={player.photo}
+                  alt={player.name || "Player"}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
+                />
+              ) : (
+                <div className="player-photo-placeholder">
+                  <i className="bi bi-person-fill"></i>
+                </div>
+              )}
 
-              <PlayerMeta>
-                {/* #{player.jerseyNumber ?? "—"} ·{" "} */}
-                {player.city || "City not provided"}
-              </PlayerMeta>
+              <PlayerName>{player.name || "Unnamed Player"}</PlayerName>
+
+              <PlayerMeta>{player.city || "City not provided"}</PlayerMeta>
 
               <PlayerMeta>{player.role || "Player"}</PlayerMeta>
 
