@@ -211,7 +211,7 @@ export default function ShpageezaFI() {
               <PlayerName>{player.name}</PlayerName>
 
               <PlayerMeta>
-                #{player.jerseyNumber ?? "—"} ·{" "}
+                {/* #{player.jerseyNumber ?? "—"} ·{" "} */}
                 {player.city || "City not provided"}
               </PlayerMeta>
 
@@ -405,7 +405,6 @@ export default function ShpageezaFI() {
           </button>
         </div>
 
-        {/* {renderPlayers(event.playerRegistrations, event._id)} */}
         {renderPlayers(event.playerRegistrations, event._id)}
         <SectionTitle>Registered Teams</SectionTitle>
         {renderTeams(event.teamRegistrations)}

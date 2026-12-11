@@ -44,6 +44,8 @@ const EventRegistration = () => {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [photo, setPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -108,16 +110,40 @@ const EventRegistration = () => {
       setError("");
       setSuccess("");
 
-      const payload = {
-        name: form.name.trim(),
-        email: form.email.trim().toLowerCase(),
-        phone: form.phone.trim(),
-        city: form.city.trim(),
-        role: form.role,
-        jerseyNumber:
-          form.jerseyNumber === "" ? null : Number(form.jerseyNumber),
-      };
+      let photoUrl = "";
+      let photoPublicId = "";
 
+      // Upload photo to Cloudinary first (if selected).
+      if (photo) {
+        const uploadData = new FormData();
+        uploadData.append("file", photo);
+        uploadData.append(
+          "upload_preset",
+          import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
+        );
+        uploadData.append("folder", "shpageeza/tournament-players");
+
+        const cloudinaryResponse = await fetch(
+          `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`,
+          {
+            method: "POST",
+            body: uploadData,
+          },
+        );
+
+        const cloudinaryResult = await cloudinaryResponse.json();
+
+        if (!cloudinaryResponse.ok) {
+          throw new Error(
+            cloudinaryResult.error?.message || "Photo upload failed.",
+          );
+        }
+
+        photoUrl = cloudinaryResult.secure_url;
+        photoPublicId = cloudinaryResult.public_id;
+      }
+
+      // Submit registration to backend.
       const response = await fetch(
         `${API_URL}/api/events/${id}/register/player`,
         {
@@ -125,7 +151,16 @@ const EventRegistration = () => {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            name: form.name.trim(),
+            email: form.email.trim().toLowerCase(),
+            phone: form.phone.trim(),
+            city: form.city.trim(),
+            role: form.role,
+            jerseyNumber: form.jerseyNumber,
+            photo: photoUrl,
+            photoPublicId: photoPublicId,
+          }),
         },
       );
 
@@ -138,11 +173,32 @@ const EventRegistration = () => {
       setSuccess(result.message || "Your registration was successful!");
 
       setForm(initialForm);
+      setPhoto(null);
+      setPhotoPreview("");
     } catch (err) {
       setError(err.message || "Unable to submit registration.");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handlePhotoChange = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      toast.error("Only JPG, PNG and WebP images are allowed.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo must be smaller than 5MB.");
+      return;
+    }
+
+    setPhoto(file);
+    setPhotoPreview(URL.createObjectURL(file));
   };
 
   if (loading) {
@@ -317,6 +373,33 @@ const EventRegistration = () => {
                     value={form.jerseyNumber}
                     onChange={handleChange}
                   />
+                </Field>
+
+                <Field>
+                  <Label htmlFor="photo">Player Photo (Optional)</Label>
+
+                  <input
+                    id="photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handlePhotoChange}
+                  />
+
+                  <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
+
+                  {photoPreview && (
+                    <img
+                      src={photoPreview}
+                      alt="Player preview"
+                      width="120"
+                      height="120"
+                      style={{
+                        objectFit: "cover",
+                        borderRadius: "10px",
+                        marginTop: "12px",
+                      }}
+                    />
+                  )}
                 </Field>
               </FieldGrid>
 

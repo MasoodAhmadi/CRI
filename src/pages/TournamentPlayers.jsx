@@ -8,9 +8,12 @@ export default function TournamentPlayers() {
   const navigate = useNavigate();
 
   const [event, setEvent] = useState(null);
+  const [playerPhotos, setPlayerPhotos] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
+
+  const [zoomedPhoto, setZoomedPhoto] = useState(null);
 
   const fetchWithRetry = async (url, options = {}, maxRetries = 3) => {
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -31,7 +34,6 @@ export default function TournamentPlayers() {
         }
       }
 
-      // Exponential backoff: 500ms, 1s, 2s
       await new Promise((resolve, reject) => {
         const timer = setTimeout(
           () => {
@@ -64,7 +66,14 @@ export default function TournamentPlayers() {
       try {
         setLoading(true);
         setError("");
+        setEvent(null);
+        setPlayerPhotos({});
 
+        if (!API_URL) {
+          throw new Error("Backend URL is not configured.");
+        }
+
+        // Fetch tournament and registrations
         const response = await fetchWithRetry(`${API_URL}/api/events/${id}`, {
           signal: controller.signal,
           cache: "no-store",
@@ -82,7 +91,51 @@ export default function TournamentPlayers() {
           throw new Error("Invalid tournament data received.");
         }
 
+        if (controller.signal.aborted) return;
+
         setEvent(eventData);
+
+        // Fetch Cloudinary photos separately
+        try {
+          const photoResponse = await fetchWithRetry(
+            `${API_URL}/api/events/${id}/player-photos`,
+            {
+              signal: controller.signal,
+              cache: "no-store",
+            },
+          );
+
+          const photoResult = await photoResponse.json();
+
+          if (!photoResponse.ok) {
+            throw new Error(
+              photoResult.message || "Failed to load player photos.",
+            );
+          }
+
+          const photos = Array.isArray(photoResult)
+            ? photoResult
+            : photoResult.data || [];
+
+          const photoMap = {};
+
+          photos.forEach((item) => {
+            if (item.registrationId && item.photo) {
+              photoMap[item.registrationId] = item.photo;
+            }
+          });
+
+          if (!controller.signal.aborted) {
+            setPlayerPhotos(photoMap);
+          }
+        } catch (photoError) {
+          if (photoError.name === "AbortError") {
+            throw photoError;
+          }
+
+          // The roster remains available even if photo loading fails.
+          console.error("Player photos error:", photoError);
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
           console.error("Player list error:", err);
@@ -182,6 +235,7 @@ export default function TournamentPlayers() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+
               {search && (
                 <button
                   type="button"
@@ -223,51 +277,61 @@ export default function TournamentPlayers() {
                 </thead>
 
                 <tbody>
-                  {filteredPlayers.map((player, index) => (
-                    <tr key={player._id || `${player.name}-${index}`}>
-                      <td className="player-row-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </td>
+                  {filteredPlayers.map((player, index) => {
+                    const photo = playerPhotos[player._id] || player.photo;
 
-                      <td>
-                        <div className="player-name-cell">
-                          {player.photo ? (
-                            <img
-                              src={player.photo}
-                              alt={player.name}
-                              className="player-list-avatar"
-                            />
-                          ) : (
-                            <div className="player-list-avatar player-avatar-placeholder">
-                              <i className="bi bi-person-fill"></i>
-                            </div>
-                          )}
+                    return (
+                      <tr key={player._id || `${player.name}-${index}`}>
+                        <td className="player-row-number">
+                          {String(index + 1).padStart(2, "0")}
+                        </td>
 
-                          <strong>{player.name || "Unnamed Player"}</strong>
-                        </div>
-                      </td>
+                        <td>
+                          <div className="player-name-cell">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt={player.name}
+                                className="player-list-avatar"
+                                loading="lazy"
+                                onClick={() => setZoomedPhoto(photo)}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                                style={{ cursor: "zoom-in" }}
+                              />
+                            ) : (
+                              <div className="player-list-avatar player-avatar-placeholder">
+                                <i className="bi bi-person-fill"></i>
+                              </div>
+                            )}
 
-                      <td>
-                        <span className="player-jersey">
-                          #{player.jerseyNumber ?? "—"}
-                        </span>
-                      </td>
+                            <strong>{player.name || "Unnamed Player"}</strong>
+                          </div>
+                        </td>
 
-                      <td>{player.city || "—"}</td>
+                        <td>
+                          <span className="player-jersey">
+                            #{player.jerseyNumber ?? "—"}
+                          </span>
+                        </td>
 
-                      <td>{player.role || "Player"}</td>
+                        <td>{player.city || "—"}</td>
 
-                      <td>
-                        <span
-                          className={`player-status ${(
-                            player.status || "Pending"
-                          ).toLowerCase()}`}
-                        >
-                          {player.status || "Pending"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                        <td>{player.role || "Player"}</td>
+
+                        <td>
+                          <span
+                            className={`player-status ${(
+                              player.status || "Pending"
+                            ).toLowerCase()}`}
+                          >
+                            {player.status || "Pending"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -281,6 +345,27 @@ export default function TournamentPlayers() {
             <span>{event.title}</span>
           </div>
         </section>
+        {zoomedPhoto && (
+          <div
+            className="photo-zoom-overlay"
+            onClick={() => setZoomedPhoto(null)}
+          >
+            <button
+              type="button"
+              className="photo-zoom-close"
+              onClick={() => setZoomedPhoto(null)}
+            >
+              &times;
+            </button>
+
+            <img
+              src={zoomedPhoto}
+              alt="Enlarged player"
+              className="photo-zoom-image"
+              onClick={(e) => e.stopPropagation()}
+            />
+          </div>
+        )}
       </div>
     </main>
   );

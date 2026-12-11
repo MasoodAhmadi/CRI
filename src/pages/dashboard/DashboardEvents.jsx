@@ -44,6 +44,7 @@ const formatDateInput = (date) => {
 
 export default function EventsPage() {
   const navigate = useNavigate();
+
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -54,10 +55,12 @@ export default function EventsPage() {
 
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
+
   const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
     /\/$/,
     "",
   );
+
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const fetchWithRetry = async (url, signal, attempts = 3) => {
@@ -85,30 +88,28 @@ export default function EventsPage() {
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-          const error = new Error(
+          const requestError = new Error(
             data.message || `API request failed: ${response.status}`,
           );
 
-          // Do not retry client errors (4xx).
           if (response.status < 500) {
-            throw error;
+            throw requestError;
           }
 
-          lastError = error;
+          lastError = requestError;
         } else {
           return data;
         }
-      } catch (error) {
-        if (signal?.aborted || error.name === "AbortError") {
-          throw error;
+      } catch (requestError) {
+        if (signal?.aborted || requestError.name === "AbortError") {
+          throw requestError;
         }
 
-        // Do not retry 4xx errors.
-        if (error.message.includes("API request failed: 4")) {
-          throw error;
+        if (requestError.message.includes("API request failed: 4")) {
+          throw requestError;
         }
 
-        lastError = error;
+        lastError = requestError;
       }
 
       if (attempt < attempts - 1) {
@@ -195,19 +196,14 @@ export default function EventsPage() {
     setForm({
       ...initialForm,
       ...event,
-
       date: formatDateInput(event.date),
       endDate: formatDateInput(event.endDate),
-
       registrationOpensAt: formatDateInput(event.registrationOpensAt),
-
       registrationClosesAt: formatDateInput(event.registrationClosesAt),
-
       location: {
         ...initialForm.location,
         ...(event.location || {}),
       },
-
       approvalStatus: event.approvalStatus || "Pending",
       registrationStatus: event.registrationStatus || "closed",
       status: event.status || "upcoming",
@@ -349,9 +345,12 @@ export default function EventsPage() {
               <ArrowLeft className="me-2" />
               Back to Dashboard
             </TeamPageButton>
+
             <Button onClick={openCreate}>+ Create Event</Button>
           </div>
         </div>
+
+        {error && <p className="text-danger">{error}</p>}
 
         <Row>
           {events.map((event) => (
@@ -365,17 +364,21 @@ export default function EventsPage() {
                   <p>
                     📍 {event.location?.name}, {event.location?.city}
                   </p>
+
                   <p>📅 {new Date(event.date).toDateString()}</p>
+
                   <hr />
+
                   <p>
                     <strong>Event status:</strong> {event.status}
                   </p>
+
                   <p>
                     <strong>Registration:</strong>{" "}
                     {event.registrationStatus === "open" ? "Open" : "Closed"}
                   </p>
 
-                  <div className="d-flex gap-2">
+                  <div className="d-flex flex-wrap gap-2">
                     <Button
                       size="sm"
                       variant="warning"
@@ -398,6 +401,7 @@ export default function EventsPage() {
           ))}
         </Row>
 
+        {/* CREATE / EDIT EVENT MODAL */}
         <Modal
           show={showModal}
           onHide={() => setShowModal(false)}
@@ -413,15 +417,19 @@ export default function EventsPage() {
           />
         </Modal>
 
+        {/* DELETE EVENT MODAL */}
         <Modal show={showDeleteModal} onHide={closeDeleteModal} centered>
           <Modal.Header closeButton>
             <Modal.Title>Confirm deletion</Modal.Title>
           </Modal.Header>
+
           <Modal.Body>Are you sure you want to delete this event?</Modal.Body>
+
           <Modal.Footer>
             <Button variant="secondary" onClick={closeDeleteModal}>
               Cancel
             </Button>
+
             <Button variant="danger" onClick={confirmDeleteEvent}>
               Yes, delete
             </Button>
