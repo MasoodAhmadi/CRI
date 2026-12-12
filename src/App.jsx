@@ -21,6 +21,7 @@ import EventRegistration from "./pages/EventRegistration";
 import DashboardTeams from "./pages/dashboard/DashboardTeams";
 import TeamsPage from "./pages/TeamPage";
 import TournamentPlayers from "./pages/TournamentPlayers";
+import DashboardEventPlayers from "./pages/dashboard/DashboardEventPlayers";
 
 export default function App() {
   return (
@@ -44,6 +45,11 @@ export default function App() {
           <Route path="/dashboard/matches" element={<DashboardMatches />} />
           <Route path="/dashboard/users" element={<DashboardUsers />} />
           <Route path="/dashboard/players" element={<DashboardPlayers />} />
+
+          <Route
+            path="/dashboard/eventPlayers"
+            element={<DashboardEventPlayers />}
+          />
 
           <Route path="/dashboard/teams" element={<DashboardTeams />} />
           <Route path="/events/:id" element={<EventDetails />} />

@@ -1,7 +1,12 @@
 import { useNavigate } from "react-router-dom";
 import BreadCrump from "../../components/breadCrump";
 import { Button, Container, Row, Col } from "react-bootstrap";
-import { PeopleFill, PersonFill, ShieldFill } from "react-bootstrap-icons";
+import {
+  PeopleFill,
+  PersonFill,
+  PersonLinesFill,
+  ShieldFill,
+} from "react-bootstrap-icons";
 import { CalendarEvent, TrophyFill } from "react-bootstrap-icons";
 
 export default function DashboardPage() {
@@ -103,6 +108,25 @@ export default function DashboardPage() {
                 onClick={() => navigate("/dashboard/teams")}
               >
                 Go to Teams
+              </Button>
+            </div>
+          </Col>
+          <Col lg={4} md={6}>
+            <div className="p-4 shadow rounded bg-light text-center h-100">
+              <PersonLinesFill size={40} className="mb-3 text-secondary" />
+
+              <h4>Event Players</h4>
+
+              <p className="text-muted">
+                Manage players registered for specific events.
+              </p>
+
+              <Button
+                variant="secondary"
+                className="w-100"
+                onClick={() => navigate("/dashboard/eventPlayers")}
+              >
+                Go to Event Players
               </Button>
             </div>
           </Col>

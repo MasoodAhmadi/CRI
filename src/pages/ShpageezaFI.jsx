@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-import { TrophyFill } from "react-bootstrap-icons";
+import { GeoAltFill, TrophyFill } from "react-bootstrap-icons";
 import PaginationComponent from "../components/pagination";
 
 import {
@@ -282,7 +282,10 @@ export default function ShpageezaFI() {
 
               <SectionTitle>{event.title}</SectionTitle>
 
-              <PlayerMeta>{getEventLocation(event)}</PlayerMeta>
+              <PlayerMeta>
+                <GeoAltFill className="me-2 mb-1" color="#eb1010" />
+                {getEventLocation(event)}
+              </PlayerMeta>
             </div>
 
             {isPast ? (
@@ -294,20 +297,27 @@ export default function ShpageezaFI() {
         </summary>
 
         <PlayerMeta>
-          Tournament: {formatDate(event.date)}
-          {" – "}
-          {formatDate(event.endDate)}
+          Tournament:{" "}
+          <strong>
+            {formatDate(event.date)}
+            {" – "}
+            {formatDate(event.endDate)}
+          </strong>
         </PlayerMeta>
 
         {!isPast && (
           <PlayerMeta>
-            Registration closes: {formatDate(event.registrationClosesAt)}
+            Registration closes:{" "}
+            <strong>{formatDate(event.registrationClosesAt)}</strong>
           </PlayerMeta>
         )}
         <PlayerMeta>
-          Tournament: {formatDate(event.date)}
-          {" – "}
-          {formatDate(event.endDate)}
+          Tournament:{" "}
+          <strong>
+            {formatDate(event.date)}
+            {" – "}
+            {formatDate(event.endDate)}
+          </strong>
         </PlayerMeta>
 
         {isPast && event.champion && (

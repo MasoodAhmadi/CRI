@@ -35,6 +35,7 @@ export default function PlayersManagement() {
   const [pageSize] = useState(10);
   const [updatingPlayerId, setUpdatingPlayerId] = useState(null);
   const [editingPlayer, setEditingPlayer] = useState(null);
+
   const [editForm, setEditForm] = useState({
     name: "",
     phone: "",

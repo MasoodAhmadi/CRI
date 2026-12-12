@@ -46,6 +46,9 @@ const EventRegistration = () => {
   const [success, setSuccess] = useState("");
   const [photo, setPhoto] = useState(null);
   const [photoPreview, setPhotoPreview] = useState("");
+  const [photoPublicId, setPhotoPublicId] = useState("");
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -96,7 +99,55 @@ const EventRegistration = () => {
     setError("");
     setSuccess("");
   };
+  const uploadPlayerPhoto = async (file) => {
+    if (!file) return;
 
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Only JPG, PNG and WebP images are allowed.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Photo must be smaller than 5MB.");
+      return;
+    }
+
+    try {
+      setUploadingPhoto(true);
+      setError("");
+
+      const uploadData = new FormData();
+
+      uploadData.append("file", file);
+      uploadData.append(
+        "upload_preset",
+        import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
+      );
+      uploadData.append("folder", "shpageeza/tournament-players");
+
+      const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`,
+        {
+          method: "POST",
+          body: uploadData,
+        },
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error?.message || "Photo upload failed.");
+      }
+
+      setPhoto(result.secure_url);
+      setPhotoPreview(result.secure_url);
+      setPhotoPublicId(result.public_id);
+    } catch (error) {
+      setError(error.message || "Unable to upload photo.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -113,36 +164,6 @@ const EventRegistration = () => {
       let photoUrl = "";
       let photoPublicId = "";
 
-      // Upload photo to Cloudinary first (if selected).
-      if (photo) {
-        const uploadData = new FormData();
-        uploadData.append("file", photo);
-        uploadData.append(
-          "upload_preset",
-          import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
-        );
-        uploadData.append("folder", "shpageeza/tournament-players");
-
-        const cloudinaryResponse = await fetch(
-          `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          {
-            method: "POST",
-            body: uploadData,
-          },
-        );
-
-        const cloudinaryResult = await cloudinaryResponse.json();
-
-        if (!cloudinaryResponse.ok) {
-          throw new Error(
-            cloudinaryResult.error?.message || "Photo upload failed.",
-          );
-        }
-
-        photoUrl = cloudinaryResult.secure_url;
-        photoPublicId = cloudinaryResult.public_id;
-      }
-
       // Submit registration to backend.
       const response = await fetch(
         `${API_URL}/api/events/${id}/register/player`,
@@ -158,8 +179,8 @@ const EventRegistration = () => {
             city: form.city.trim(),
             role: form.role,
             jerseyNumber: form.jerseyNumber,
-            photo: photoUrl,
-            photoPublicId: photoPublicId,
+            photo: photo || "",
+            photoPublicId: photoPublicId || "",
           }),
         },
       );
@@ -173,8 +194,9 @@ const EventRegistration = () => {
       setSuccess(result.message || "Your registration was successful!");
 
       setForm(initialForm);
-      setPhoto(null);
+      setPhoto("");
       setPhotoPreview("");
+      setPhotoPublicId("");
     } catch (err) {
       setError(err.message || "Unable to submit registration.");
     } finally {
@@ -376,9 +398,135 @@ const EventRegistration = () => {
                 </Field>
 
                 <Field>
-                  <Label htmlFor="photo">Player Photo (Optional)</Label>
+                  {/* <Label htmlFor="photo">Player Photo (Optional)</Label> */}
+                  <div className="mb-4">
+                    <label className="form-label fw-semibold mb-2">
+                      Player Photo
+                      <span className="text-muted fw-normal ms-1">
+                        (Optional)
+                      </span>
+                    </label>
 
-                  <input
+                    {photo ? (
+                      <div className="player-photo-preview">
+                        <div className="player-photo-avatar">
+                          <img src={photo} alt="Player preview" />
+                        </div>
+
+                        <div className="player-photo-info">
+                          <h6 className="mb-1">Photo ready</h6>
+                          <p className="text-muted small mb-3">
+                            Your player profile photo is ready.
+                          </p>
+
+                          <div className="d-flex flex-wrap gap-2">
+                            <label className="btn btn-primary btn-sm mb-0">
+                              <i className="bi bi-arrow-repeat me-1"></i>
+                              Replace Photo
+                              <input
+                                type="file"
+                                accept="image/*"
+                                hidden
+                                disabled={uploadingPhoto}
+                                onChange={(e) => {
+                                  uploadPlayerPhoto(e.target.files?.[0]);
+                                  e.target.value = "";
+                                }}
+                              />
+                            </label>
+
+                            <button
+                              type="button"
+                              className="btn btn-outline-danger btn-sm"
+                              onClick={() => {
+                                setPhoto("");
+                                setPhotoPublicId("");
+                              }}
+                              disabled={uploadingPhoto}
+                            >
+                              <i className="bi bi-trash3 me-1"></i>
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="player-photo-check">
+                          <i className="bi bi-check-lg"></i>
+                        </div>
+                      </div>
+                    ) : (
+                      <label
+                        className={`player-upload-zone ${
+                          isDragging ? "drag-active" : ""
+                        } ${uploadingPhoto ? "uploading" : ""}`}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          if (!uploadingPhoto) setIsDragging(true);
+                        }}
+                        onDragLeave={(e) => {
+                          e.preventDefault();
+                          setIsDragging(false);
+                        }}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDragging(false);
+
+                          if (!uploadingPhoto) {
+                            uploadPlayerPhoto(e.dataTransfer.files?.[0]);
+                          }
+                        }}
+                      >
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          disabled={uploadingPhoto}
+                          onChange={(e) => {
+                            uploadPlayerPhoto(e.target.files?.[0]);
+                            e.target.value = "";
+                          }}
+                        />
+
+                        <div className="player-upload-icon">
+                          <i
+                            className={`bi ${
+                              uploadingPhoto
+                                ? "bi-cloud-arrow-up"
+                                : "bi-person-bounding-box"
+                            }`}
+                          ></i>
+                        </div>
+
+                        <h6 className="mt-3 mb-2">
+                          {uploadingPhoto
+                            ? "Uploading your photo..."
+                            : isDragging
+                              ? "Drop your photo here"
+                              : "Upload player photo"}
+                        </h6>
+
+                        <p className="text-muted small mb-3">
+                          Drag and drop your image here, or{" "}
+                          <span className="upload-browse">browse files</span>
+                        </p>
+
+                        <div className="upload-file-info">
+                          <span>
+                            <i className="bi bi-image me-1"></i> JPG, PNG, WEBP
+                          </span>
+                          <span>Maximum 5 MB</span>
+                        </div>
+
+                        {uploadingPhoto && (
+                          <div className="upload-progress">
+                            <div className="upload-progress-bar"></div>
+                          </div>
+                        )}
+                      </label>
+                    )}
+                  </div>
+
+                  {/* <input
                     id="photo"
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -399,7 +547,7 @@ const EventRegistration = () => {
                         marginTop: "12px",
                       }}
                     />
-                  )}
+                  )} */}
                 </Field>
               </FieldGrid>
 
