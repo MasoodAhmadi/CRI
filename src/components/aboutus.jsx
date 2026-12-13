@@ -22,10 +22,8 @@ export default function AboutUs() {
                 <h2 className="fw-bold text-dark mb-3">
                   AFGHANISTAN SPORTS ASSOCIATION
                 </h2>
-                <h5 className="mb-3" style={{ color: "#146c43" }}>
-                  Tampere, Finland
-                </h5>
-                <p className="text-bold mb-3 text-muted">
+                <h5 className="accessible-success mb-3">Tampere, Finland</h5>
+                <p className="text-bold mb-3 accessible-muted">
                   The Afghanistan Sports Association in Tampere, Finland, is a
                   community-driven organization run by Afghans living in
                   Tampere. We bring people together through cricket and

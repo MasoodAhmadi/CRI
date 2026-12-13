@@ -93,18 +93,13 @@ export default function Content() {
         <div className="d-flex justify-content-between align-items-center mb-4 gap-2 flex-wrap">
           <div>
             <h3 className="fw-bold mb-1">Latest Matches</h3>
-            <p className="text-muted mb-0 small">
+            <p className="accessible-muted mb-0 small">
               Catch up on the latest action
             </p>
           </div>
 
           <button
-            className="btn rounded-pill px-3"
-            style={{
-              color: "#146c43",
-              border: "1px solid #146c43",
-              backgroundColor: "#ffffff",
-            }}
+            className="btn btn-accessible-success rounded-pill px-3"
             onClick={() => navigate("/matches")}
           >
             All Matches <ArrowRight />
@@ -129,7 +124,7 @@ export default function Content() {
                   <BootstrapCard.Body className="p-3 p-md-4">
                     <div className="d-flex justify-content-between mb-4">
                       <Badge bg="success">{match.format}</Badge>
-                      <small className="text-muted">{match.date}</small>
+                      <small className="accessible-muted">{match.date}</small>
                     </div>
 
                     <div className="d-flex align-items-center justify-content-between">
@@ -165,7 +160,7 @@ export default function Content() {
                     </div>
 
                     <div className="bg-light rounded-3 text-center p-2 mt-4">
-                      <small className="text-muted">
+                      <small className="accessible-muted">
                         {match.winner
                           ? `Winner: ${match.winner} - ${match.result}`
                           : "Match Result Pending"}
@@ -187,7 +182,9 @@ export default function Content() {
               Explore
             </Badge>
           </h3>
-          <p className="text-muted mb-0">Explore events, teams and matches</p>
+          <p className="accessible-muted mb-0">
+            Explore events, teams and matches
+          </p>
         </div>
 
         <Row className="g-4 justify-content-center">
@@ -230,7 +227,9 @@ export default function Content() {
 
                   <h5 className="fw-bold mb-2">{item.title}</h5>
 
-                  <p className="text-muted small mb-0">{item.description}</p>
+                  <p className="accessible-muted small mb-0">
+                    {item.description}
+                  </p>
 
                   <div className="mt-3 text-success">
                     <ArrowRight size={20} />
