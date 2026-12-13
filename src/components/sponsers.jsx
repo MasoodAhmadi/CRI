@@ -3,18 +3,21 @@ import { Container, Row, Col, Card, Badge } from "react-bootstrap";
 
 const sponsors = [
   {
+    id: 1,
     name: "Insaf Market",
     image: "/insaf.png",
     website: "https://insafmarket.fi/",
     description: "Supporting our sports community and helping us grow.",
   },
   {
+    id: 2,
     name: "Nupelda",
     image: "/nupelda.png",
     website: "https://nupelda.fi/",
     description: "Supporting our activities and community development.",
   },
   {
+    id: 3,
     name: "Hewad Market",
     image: "/hewad.png",
     website: "https://www.hewadmarket.fi/",
@@ -41,7 +44,7 @@ export default function Sponsers() {
 
         <Row className="g-4 justify-content-center">
           {sponsors.map((sponsor) => (
-            <Col sm={6} lg={4} key={sponsor.name}>
+            <Col sm={6} lg={4} key={sponsor.id}>
               <Card className="official-card border-0 shadow-sm h-100">
                 <Card.Body className="text-center p-4 d-flex flex-column align-items-center">
                   <div
