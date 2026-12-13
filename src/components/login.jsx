@@ -90,7 +90,8 @@ const Login = ({ onLoginSuccess, onClose }) => {
           </div>
 
           <h2>Welcome Back</h2>
-          <p>Sign in to your cricket club account</p>
+          {/* <p>Only community administrators can access this area</p> */}
+          <p>This is a restricted area for authorized users only.</p>
         </div>
 
         <Card.Body className="club-login-body">

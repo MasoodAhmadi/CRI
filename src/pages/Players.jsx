@@ -1,15 +1,12 @@
+// import PlayerModal from "../components/playermodal";
+import { useLocation } from "react-router-dom";
 import PlayerCard from "../components/playercard";
+import PaginationComponent from "../components/pagination";
 import React, { useState, useEffect, useCallback } from "react";
-import PlayerModal from "../components/playermodal";
 import { SquadCount, PlayersGrid } from "../styles/players.style";
 import { SquadContainer, SquadHeader } from "../styles/players.style";
-import { useLocation } from "react-router-dom";
-
 const API_BASE_URL =
-  import.meta.env.VITE_BACKEND_URL ||
-  import.meta.env.VITE_BACKEND_URL_3 ||
-  import.meta.env.VITE_BACKEND_URL_2 ||
-  "no backend service working!";
+  import.meta.env.VITE_BACKEND_URL || "no backend service working!";
 
 const sleep = (ms, signal) =>
   new Promise((resolve, reject) => {
@@ -111,24 +108,44 @@ const fetchWithRetry = async (url, signal, attempts = 3) => {
 
 const PlayersPage = () => {
   const location = useLocation();
-  const [players, setPlayers] = useState([]);
-  const [selectedPlayer, setSelectedPlayer] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  const fetchPlayers = useCallback(async (signal) => {
+  const [cricketPlayers, setCricketPlayers] = useState([]);
+  const [footballPlayers, setFootballPlayers] = useState([]);
+
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
+
+  const [loadingCricket, setLoadingCricket] = useState(true);
+  const [loadingFootball, setLoadingFootball] = useState(true);
+
+  const [cricketError, setCricketError] = useState("");
+  const [footballError, setFootballError] = useState("");
+
+  const [cricketCurrentPage, setCricketCurrentPage] = useState(1);
+  const [footballCurrentPage, setFootballCurrentPage] = useState(1);
+
+  const pageSize = 6;
+
+  const fetchPlayersBySport = useCallback(async (sport, signal) => {
+    const setLoading =
+      sport === "Cricket" ? setLoadingCricket : setLoadingFootball;
+
+    const setError = sport === "Cricket" ? setCricketError : setFootballError;
+
+    const setPlayers =
+      sport === "Cricket" ? setCricketPlayers : setFootballPlayers;
+
     try {
       setLoading(true);
       setError("");
 
       const result = await fetchWithRetry(
-        `${API_BASE_URL}/api/players`,
+        `${API_BASE_URL}/api/players?sport=${sport}`,
         signal,
         3,
       );
 
       if (!result.success) {
-        throw new Error(result.message || "Could not load players.");
+        throw new Error(result.message || `Could not load ${sport} players.`);
       }
 
       if (!signal.aborted) {
@@ -137,15 +154,14 @@ const PlayersPage = () => {
         );
 
         setPlayers(approvedPlayers);
-        setError("");
       }
     } catch (err) {
       if (err.name === "AbortError") return;
 
-      console.error("Player fetch error:", err);
+      console.error(`${sport} players fetch error:`, err);
 
       if (!signal.aborted) {
-        setError(err.message || "Failed to fetch players.");
+        setError(err.message || `Failed to fetch ${sport} players.`);
       }
     } finally {
       if (!signal.aborted) {
@@ -155,34 +171,60 @@ const PlayersPage = () => {
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
+    const cricketController = new AbortController();
+    const footballController = new AbortController();
 
-    fetchPlayers(controller.signal);
+    fetchPlayersBySport("Cricket", cricketController.signal);
+    fetchPlayersBySport("Football", footballController.signal);
 
-    return () => controller.abort();
-  }, [location.pathname, fetchPlayers]);
+    return () => {
+      cricketController.abort();
+      footballController.abort();
+    };
+  }, [location.pathname, fetchPlayersBySport]);
+
+  const cricketStartIndex = (cricketCurrentPage - 1) * pageSize;
+  const paginatedCricketPlayers = cricketPlayers.slice(
+    cricketStartIndex,
+    cricketStartIndex + pageSize,
+  );
+
+  const footballStartIndex = (footballCurrentPage - 1) * pageSize;
+  const paginatedFootballPlayers = footballPlayers.slice(
+    footballStartIndex,
+    footballStartIndex + pageSize,
+  );
+
+  useEffect(() => {
+    setCricketCurrentPage(1);
+  }, [cricketPlayers.length]);
+
+  useEffect(() => {
+    setFootballCurrentPage(1);
+  }, [footballPlayers.length]);
 
   return (
     <>
+      {/* CRICKET SQUAD */}
       <SquadContainer>
         <SquadHeader>
           <div>
             <h1>Our Cricket Squad</h1>
-            <p>Meet the players representing our team.</p>
+            <p>Meet the players representing our cricket team.</p>
           </div>
 
-          <SquadCount>{players.length} Players</SquadCount>
+          <SquadCount>{cricketPlayers.length} Players</SquadCount>
         </SquadHeader>
 
-        {loading ? (
-          <p>Loading players...</p>
-        ) : error ? (
-          <p>{error}</p>
-        ) : players.length === 0 ? (
-          <p>No approved players found.</p>
+        {loadingCricket ? (
+          <p>Loading cricket players...</p>
+        ) : cricketError ? (
+          <p>{cricketError}</p>
+        ) : cricketPlayers.length === 0 ? (
+          <p>No approved cricket players found.</p>
         ) : (
           <PlayersGrid>
-            {players.map((player) => (
+            {paginatedCricketPlayers.map((player) => (
               <PlayerCard
                 key={player._id}
                 player={player}
@@ -191,32 +233,38 @@ const PlayersPage = () => {
             ))}
           </PlayersGrid>
         )}
-
-        <PlayerModal
-          player={selectedPlayer}
-          onClose={() => setSelectedPlayer(null)}
-        />
+        <div className="mt-4">
+          <PaginationComponent
+            itemsCount={cricketPlayers.length}
+            pageSize={pageSize}
+            currentPage={cricketCurrentPage}
+            onPageChange={(page) => setCricketCurrentPage(page)}
+          />
+        </div>
       </SquadContainer>
+
       <hr className="my-5" />
+
+      {/* FOOTBALL SQUAD */}
       <SquadContainer>
         <SquadHeader>
           <div>
             <h1>Our Football Squad</h1>
-            <p>Meet the players representing our team.</p>
+            <p>Meet the players representing our football team.</p>
           </div>
 
-          <SquadCount>{players.length} Players</SquadCount>
+          <SquadCount>{footballPlayers.length} Players</SquadCount>
         </SquadHeader>
 
-        {loading ? (
-          <p>Loading players...</p>
-        ) : error ? (
-          <p>{error}</p>
-        ) : players.length === 0 ? (
-          <p>No approved players found.</p>
+        {loadingFootball ? (
+          <p>Loading football players...</p>
+        ) : footballError ? (
+          <p>{footballError}</p>
+        ) : footballPlayers.length === 0 ? (
+          <p>No approved football players found.</p>
         ) : (
           <PlayersGrid>
-            {players.map((player) => (
+            {paginatedFootballPlayers.map((player) => (
               <PlayerCard
                 key={player._id}
                 player={player}
@@ -225,12 +273,21 @@ const PlayersPage = () => {
             ))}
           </PlayersGrid>
         )}
-
-        <PlayerModal
-          player={selectedPlayer}
-          onClose={() => setSelectedPlayer(null)}
-        />
+        <div className="mt-4">
+          <PaginationComponent
+            itemsCount={footballPlayers.length}
+            pageSize={pageSize}
+            currentPage={footballCurrentPage}
+            onPageChange={(page) => setFootballCurrentPage(page)}
+          />
+        </div>
       </SquadContainer>
+
+      {/* SHARED PLAYER MODAL */}
+      {/* <PlayerModal
+        player={selectedPlayer}
+        onClose={() => setSelectedPlayer(null)}
+      /> */}
     </>
   );
 };

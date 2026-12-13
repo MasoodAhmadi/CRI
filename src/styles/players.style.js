@@ -30,8 +30,8 @@ export const SquadHeader = styled.div`
 `;
 
 export const SquadCount = styled.div`
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: #075b35;
+  color: #ffffff;
   padding: 12px 20px;
   border-radius: 25px;
   font-weight: bold;
