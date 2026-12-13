@@ -127,7 +127,7 @@ Discover more about this event: ${eventUrl}`;
         style={{
           borderRadius: "16px",
           overflow: "hidden",
-          background: "#b4b4b4f0",
+          background: "#ffffff",
           boxShadow: upcoming
             ? "0 5px 18px rgba(25, 135, 84, 0.12)"
             : "0 3px 12px rgba(0, 0, 0, 0.06)",
@@ -143,7 +143,8 @@ Discover more about this event: ${eventUrl}`;
               {upcoming ? "Upcoming Event" : "Completed Event"}
             </Badge>
 
-            <small className="text-muted" style={{ color: "#595959" }}>
+            <small style={{ color: "#404040" }}>
+              {" "}
               <Calendar2CheckFill className="me-1" />
               {new Date(event.date).toLocaleDateString()}
             </small>
@@ -182,7 +183,7 @@ Discover more about this event: ${eventUrl}`;
 
           <hr />
 
-          <Card.Text className="text-muted small">
+          <Card.Text className="small" style={{ color: "#404040" }}>
             {event.description}
           </Card.Text>
 
