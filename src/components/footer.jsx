@@ -24,7 +24,7 @@ export default function Footer() {
           <Col md={4}>
             <div className="contact-item">
               <GeoAltFill size={25} />
-              <h6 className="fw-bold mt-2">Address</h6>
+              <h3 className="fw-bold mt-2">Address</h3>{" "}
               <p className="small mb-0">
                 Kuusikkopuiston hiekkakenttä, Tampere, Finland
               </p>
@@ -34,7 +34,7 @@ export default function Footer() {
           <Col md={4}>
             <div className="contact-item">
               <EnvelopeFill size={25} />
-              <h6 className="fw-bold mt-2">Email</h6>
+              <h3 className="fw-bold mt-2">Email</h3>
               <a
                 href="mailto:info@afghanistansportassociation.fi"
                 className="small mb-0 text-white"
@@ -47,7 +47,7 @@ export default function Footer() {
           <Col md={4}>
             <div className="contact-item">
               <TelephoneFill size={25} />
-              <h6 className="fw-bold mt-2">Telephone</h6>
+              <h3 className="fw-bold mt-2">Telephone</h3>
               <p className="mb-0">+358 (0) 404040404</p>
             </div>
           </Col>
