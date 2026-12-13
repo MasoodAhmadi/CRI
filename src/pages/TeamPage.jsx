@@ -1,54 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Spinner } from "react-bootstrap";
 import { PeopleFill } from "react-bootstrap-icons";
+import fetchWithRetry from "../utils/fetchWithRetry";
+import { Container, Row, Col, Card, Spinner } from "react-bootstrap";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,
   "",
 );
-
-// Retry failed requests
-const fetchWithRetry = async (url, signal, retries = 3, delay = 1500) => {
-  let lastError;
-
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const response = await fetch(url, { signal });
-
-      if (!response.ok) {
-        let message = "Failed to load teams.";
-
-        try {
-          const result = await response.json();
-          message = result.message || message;
-        } catch {
-          // Response did not contain valid JSON
-        }
-
-        throw new Error(message);
-      }
-
-      return await response.json();
-    } catch (error) {
-      if (error.name === "AbortError") {
-        throw error;
-      }
-
-      lastError = error;
-
-      if (attempt < retries) {
-        console.warn(
-          `Teams fetch attempt ${attempt} failed. Retrying...`,
-          error.message,
-        );
-
-        await new Promise((resolve) => setTimeout(resolve, delay));
-      }
-    }
-  }
-
-  throw lastError;
-};
 
 export default function TeamsPage() {
   const [teams, setTeams] = useState([]);

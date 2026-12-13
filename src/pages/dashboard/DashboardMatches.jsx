@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import countryFlags from "../../utils/TeamLogos";
-import BreadCrump from "../../components/breadCrump";
 import { ArrowLeft } from "react-bootstrap-icons";
+import React, { useEffect, useState } from "react";
+import BreadCrump from "../../components/breadCrump";
+import { TeamPageButton } from "../../styles/teams.style";
 import { Row, Col, Card, Badge, Modal } from "react-bootstrap";
 import { Table, Form, Button, Container } from "react-bootstrap";
-import { toast } from "react-toastify";
-import { TeamPageButton } from "../../styles/teams.style";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,
@@ -191,10 +191,7 @@ export default function MatchesPage() {
     e.preventDefault();
 
     if (submitting) return;
-    // if (!isSuperAdmin) {
-    //   toast.error("Only superadmins can manage matches.");
-    //   return;
-    // }
+
     try {
       setSubmitting(true);
 
@@ -256,44 +253,6 @@ export default function MatchesPage() {
       setSubmitting(false);
     }
   };
-
-  // const handleUpdate = async (id) => {
-  //   if (!isSuperAdmin) {
-  //     toast.error("Only superadmins can manage matches.");
-  //     return;
-  //   }
-  //   try {
-  //     const token = getAuthToken();
-
-  //     if (!token) {
-  //       throw new Error("Authentication token not found. Please log in again.");
-  //     }
-
-  //     const res = await fetch(`${API_BASE_URL}/api/matches/${id}`, {
-  //       method: "PUT",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //         Authorization: `Bearer ${token}`,
-  //       },
-  //       body: JSON.stringify(form),
-  //     });
-
-  //     const data = await res.json().catch(() => ({}));
-
-  //     if (!res.ok) {
-  //       throw new Error(
-  //         data.message || data.error || "Failed to update match.",
-  //       );
-  //     }
-
-  //     toast.success("Match updated successfully!");
-  //     await fetchMatches();
-  //     resetForm();
-  //   } catch (err) {
-  //     console.error("Update match error:", err);
-  //     toast.error(err.message || "Unable to update match.");
-  //   }
-  // };
 
   const handleDelete = async (id) => {
     if (!isSuperAdmin) {
@@ -406,16 +365,6 @@ export default function MatchesPage() {
 
           <Card.Body className="match-editor-body">
             <Form onSubmit={handleSubmit} noValidate>
-              {/* <fieldset
-                disabled={!isSuperAdmin}
-                style={{
-                  border: "none",
-                  padding: 0,
-                  margin: 0,
-                  minWidth: 0,
-                  opacity: isSuperAdmin ? 1 : 0.75,
-                }}
-              > */}
               <Row className="g-3">
                 <Col lg={6}>
                   <section className="match-team-panel">

@@ -1,23 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { Container, Row, Col } from "react-bootstrap";
 import { useParams, useNavigate } from "react-router-dom";
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Spinner,
-  Alert,
-  Badge,
-} from "react-bootstrap";
-import {
-  CalendarEvent,
-  Clock,
-  GeoAlt,
-  ArrowLeft,
-  Person,
-  InfoCircle,
-} from "react-bootstrap-icons";
+import { CalendarEvent, Clock, GeoAlt } from "react-bootstrap-icons";
+import { ArrowLeft, Person, InfoCircle } from "react-bootstrap-icons";
+import { Card, Button, Spinner, Alert, Badge } from "react-bootstrap";
 
 const API_BASE_URL =
   import.meta.env.VITE_BACKEND_URL || "no backend service working!";
@@ -78,7 +64,6 @@ export default function EventDetails() {
     );
   }
 
-  // Compare calendar dates, not the current time
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 

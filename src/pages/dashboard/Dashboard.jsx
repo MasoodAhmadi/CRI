@@ -1,13 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import BreadCrump from "../../components/breadCrump";
 import { Button, Container, Row, Col } from "react-bootstrap";
-import {
-  PeopleFill,
-  PersonFill,
-  PersonLinesFill,
-  ShieldFill,
-} from "react-bootstrap-icons";
+import { PeopleFill, PersonFill } from "react-bootstrap-icons";
 import { CalendarEvent, TrophyFill } from "react-bootstrap-icons";
+import { PersonLinesFill, ShieldFill } from "react-bootstrap-icons";
 
 export default function DashboardPage() {
   const navigate = useNavigate();

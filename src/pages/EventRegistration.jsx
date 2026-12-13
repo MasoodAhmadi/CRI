@@ -204,25 +204,6 @@ const EventRegistration = () => {
     }
   };
 
-  const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast.error("Only JPG, PNG and WebP images are allowed.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Photo must be smaller than 5MB.");
-      return;
-    }
-
-    setPhoto(file);
-    setPhotoPreview(URL.createObjectURL(file));
-  };
-
   if (loading) {
     return (
       <Page>
@@ -525,29 +506,6 @@ const EventRegistration = () => {
                       </label>
                     )}
                   </div>
-
-                  {/* <input
-                    id="photo"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handlePhotoChange}
-                  />
-
-                  <small>JPG, PNG or WebP. Maximum size: 5MB.</small>
-
-                  {photoPreview && (
-                    <img
-                      src={photoPreview}
-                      alt="Player preview"
-                      width="120"
-                      height="120"
-                      style={{
-                        objectFit: "cover",
-                        borderRadius: "10px",
-                        marginTop: "12px",
-                      }}
-                    />
-                  )} */}
                 </Field>
               </FieldGrid>
 

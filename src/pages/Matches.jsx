@@ -36,10 +36,6 @@ export default function MatchesPage() {
     fetchMatches();
   }, []);
 
-  const afghanistanWins = matches.filter(
-    (match) => match.winner === "Afghanistan",
-  ).length;
-
   const startIndex = (currentPage - 1) * pageSize;
   const paginatedMatches = matches.slice(startIndex, startIndex + pageSize);
 

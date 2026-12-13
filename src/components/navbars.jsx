@@ -4,13 +4,9 @@ import { useState, useEffect } from "react";
 import RBNavbar from "react-bootstrap/Navbar";
 import { useNavigate } from "react-router-dom";
 import { Container, Modal, NavDropdown } from "react-bootstrap";
+import { LogoutButton, NavRight } from "../styles/navbar.style";
+import { MainNavbar, StyledNavDropdown } from "../styles/navbar.style";
 import { NavLinks, NavLink, LoginButton } from "../styles/navbar.style";
-import {
-  LogoutButton,
-  NavRight,
-  MainNavbar,
-  StyledNavDropdown,
-} from "../styles/navbar.style";
 
 export default function Navbar() {
   const [showLogin, setShowLogin] = useState(false);
@@ -51,7 +47,6 @@ export default function Navbar() {
     <>
       <MainNavbar expand="sm" variant="dark" collapseOnSelect>
         <Container className="navbar-container d-flex align-items-center justify-content-between">
-          {/* Logo - always visible */}
           <img
             src="/123.png"
             width="65"
@@ -61,7 +56,6 @@ export default function Navbar() {
             style={{ cursor: "pointer", objectFit: "contain" }}
           />
 
-          {/* Mobile Dashboard / Login / Logout - always visible */}
           <div className="d-flex d-sm-none mobile-nav-actions">
             {userLoggedIn ? (
               <>
@@ -77,7 +71,6 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Hamburger */}
           <RBNavbar.Toggle aria-controls="main-navbar-nav" />
 
           <RBNavbar.Collapse id="main-navbar-nav">

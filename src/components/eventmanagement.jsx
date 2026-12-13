@@ -21,7 +21,6 @@ export default function EventManagement({
       });
     }
   };
-  console.log("EventManagement form:", form);
   return (
     <>
       <Modal.Header closeButton className="event-modal-header">

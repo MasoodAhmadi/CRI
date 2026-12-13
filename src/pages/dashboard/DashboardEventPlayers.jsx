@@ -1,23 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import {
-  Container,
-  Card,
-  Table,
-  Form,
-  Row,
-  Col,
-  Badge,
-  Modal,
-  Button,
-  Image,
-} from "react-bootstrap";
 import { ArrowLeft } from "react-bootstrap-icons";
-
 import BreadCrump from "../../components/breadCrump";
-import PaginationComponent from "../../components/pagination";
 import useWindowSize from "../../utils/useWindowsSize";
 import { TeamPageButton } from "../../styles/teams.style";
+import { useNavigate, useParams } from "react-router-dom";
+import PaginationComponent from "../../components/pagination";
+import { Container, Card, Table, Image } from "react-bootstrap";
+import { Form, Row, Col, Badge, Modal, Button } from "react-bootstrap";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,
@@ -103,8 +92,6 @@ export default function DashboardEventPlayers() {
     }
   }, [navigate]);
 
-  // FETCH EVENT AND REGISTERED PLAYERS
-  // FETCH ALL TOURNAMENTS AND THEIR REGISTERED PLAYERS
   useEffect(() => {
     const controller = new AbortController();
 
@@ -136,7 +123,6 @@ export default function DashboardEventPlayers() {
           );
         }
 
-        // Your getEvents controller currently returns an array directly.
         const events = Array.isArray(result)
           ? result
           : result.data?.events || result.data || [];
@@ -145,7 +131,6 @@ export default function DashboardEventPlayers() {
           (event) => event.eventType === "tournament",
         );
 
-        // Combine all tournament player registrations.
         const allPlayers = tournaments.flatMap((event) =>
           (event.playerRegistrations || []).map((player) => ({
             ...player,
@@ -179,12 +164,10 @@ export default function DashboardEventPlayers() {
     return () => controller.abort();
   }, []);
 
-  // SEARCH
   const handleSearch = (e) => {
     setSearchInputValue(e.target.value);
     setCurrentPage(1);
   };
-  // UPDATE PLAYER REGISTRATION STATUS
   const handleStatusChange = async (player, newStatus) => {
     if (!isSuperAdmin) return;
 
@@ -215,7 +198,6 @@ export default function DashboardEventPlayers() {
         throw new Error(result.message || "Failed to update player status.");
       }
 
-      // Update the player immediately in the table.
       setPlayers((previousPlayers) =>
         previousPlayers.map((item) =>
           item._id === player._id && item.tournamentId === player.tournamentId
@@ -300,7 +282,6 @@ export default function DashboardEventPlayers() {
     );
   });
 
-  // PAGINATION
   const totalPages = Math.max(1, Math.ceil(filteredPlayers.length / PAGE_SIZE));
 
   const safeCurrentPage = Math.min(currentPage, totalPages);
@@ -310,7 +291,6 @@ export default function DashboardEventPlayers() {
     safeCurrentPage * PAGE_SIZE,
   );
 
-  // STATUS BADGE
   const getStatusBadge = (status) => {
     const normalizedStatus = (status || "Pending").toLowerCase();
 
@@ -346,15 +326,9 @@ export default function DashboardEventPlayers() {
     <Container className="pt-3">
       <BreadCrump />
 
-      {/* PAGE HEADER */}
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
           <h1>Tournament Players</h1>
-          {/* <h5 className="text-muted">{event?.title || "Tournament"}</h5> */}
-          {/* <p className="mb-0">
-            {filteredPlayers.length}{" "}
-            {filteredPlayers.length === 1 ? "player" : "players"} found
-          </p> */}
         </div>
 
         <div className="d-flex align-items-center gap-3 flex-wrap">
@@ -371,16 +345,9 @@ export default function DashboardEventPlayers() {
           </TeamPageButton>
         </div>
       </div>
-
-      {/* TOURNAMENT INFORMATION */}
       <Card className="mb-4">
         <Card.Body>
           <Row>
-            {/* <Col md={3}>
-              <strong>Total Tournaments</strong>
-              <h4>{event?.length || 0}</h4>
-            </Col> */}
-
             <Col md={3}>
               <strong>Total Players</strong>
               <h4>{players.length}</h4>
@@ -409,11 +376,7 @@ export default function DashboardEventPlayers() {
           </Row>
         </Card.Body>
       </Card>
-
-      {/* ERROR */}
       {error && <div className="alert alert-danger">{error}</div>}
-
-      {/* SEARCH */}
       <Row className="my-3">
         <Col md={12}>
           <Form.Control
@@ -424,8 +387,6 @@ export default function DashboardEventPlayers() {
           />
         </Col>
       </Row>
-
-      {/* PAGINATION */}
       <div className="d-flex justify-content-center my-3">
         <PaginationComponent
           itemsCount={filteredPlayers.length}
@@ -434,8 +395,6 @@ export default function DashboardEventPlayers() {
           pageSize={PAGE_SIZE}
         />
       </div>
-
-      {/* PLAYERS TABLE */}
       <Table
         striped
         hover
@@ -450,7 +409,6 @@ export default function DashboardEventPlayers() {
           <tr>
             <th>Photo</th>
             <th>Name</th>
-            {/* <th>Email</th> */}
             <th>Phone</th>
             <th>City</th>
             <th>Role</th>
@@ -497,7 +455,6 @@ export default function DashboardEventPlayers() {
                 )}
               </td>
               <td className="fw-semibold">{player.name || "-"}</td>
-              {/* <td>{player.email || "-"}</td> */}
               <td>{player.phone || "-"}</td>
               <td>{player.city || "-"}</td>
               <td>{player.role || "-"}</td>
@@ -547,8 +504,6 @@ export default function DashboardEventPlayers() {
           )}
         </tbody>
       </Table>
-
-      {/* IMAGE ZOOM MODAL */}
       <Modal
         show={Boolean(zoomedPhoto)}
         onHide={() => setZoomedPhoto("")}

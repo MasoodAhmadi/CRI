@@ -1,22 +1,20 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Row, Col, Form, Button, Modal, Spinner, Badge } from "react-bootstrap";
-import { ArrowClockwise } from "react-bootstrap-icons";
-import { PlusCircleFill, TrophyFill } from "react-bootstrap-icons";
-import { PencilSquare, Trash } from "react-bootstrap-icons";
-import { ArrowLeft, PeopleFill } from "react-bootstrap-icons";
 import { toast } from "react-toastify";
-
+import { useNavigate } from "react-router-dom";
 import BreadCrump from "../../components/breadCrump";
-
-import { TeamPage, TeamHeader } from "../../styles/teams.style";
-import { TeamActionButton } from "../../styles/teams.style";
-import { TeamPageButton, TeamTitle } from "../../styles/teams.style";
-import { TeamInfo, TeamActions } from "../../styles/teams.style";
+import { ArrowClockwise } from "react-bootstrap-icons";
 import { TeamFormGrid } from "../../styles/teams.style";
+import { TeamActionButton } from "../../styles/teams.style";
+import { PencilSquare, Trash } from "react-bootstrap-icons";
 import { TeamList, TeamItem } from "../../styles/teams.style";
-import { TeamCardHeader, EmptyState } from "../../styles/teams.style";
+import { ArrowLeft, PeopleFill } from "react-bootstrap-icons";
+import { TeamPage, TeamHeader } from "../../styles/teams.style";
+import { TeamInfo, TeamActions } from "../../styles/teams.style";
 import { TeamSubtitle, TeamCard } from "../../styles/teams.style";
+import { PlusCircleFill, TrophyFill } from "react-bootstrap-icons";
+import { TeamPageButton, TeamTitle } from "../../styles/teams.style";
+import { TeamCardHeader, EmptyState } from "../../styles/teams.style";
+import { Row, Col, Form, Button, Modal, Spinner, Badge } from "react-bootstrap";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,

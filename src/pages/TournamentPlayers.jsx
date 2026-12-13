@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import fetchWithRetry from "../utils/fetchWithRetry";
 
 const API_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
@@ -12,52 +13,7 @@ export default function TournamentPlayers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-
   const [zoomedPhoto, setZoomedPhoto] = useState(null);
-
-  const fetchWithRetry = async (url, options = {}, maxRetries = 3) => {
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      try {
-        const response = await fetch(url, options);
-
-        const shouldRetry =
-          response.status === 408 ||
-          response.status === 429 ||
-          response.status >= 500;
-
-        if (!shouldRetry || attempt === maxRetries) {
-          return response;
-        }
-      } catch (error) {
-        if (error.name === "AbortError" || attempt === maxRetries) {
-          throw error;
-        }
-      }
-
-      await new Promise((resolve, reject) => {
-        const timer = setTimeout(
-          () => {
-            options.signal?.removeEventListener("abort", handleAbort);
-            resolve();
-          },
-          500 * 2 ** attempt,
-        );
-
-        const handleAbort = () => {
-          clearTimeout(timer);
-          reject(new DOMException("Request aborted", "AbortError"));
-        };
-
-        if (options.signal?.aborted) {
-          handleAbort();
-        } else {
-          options.signal?.addEventListener("abort", handleAbort, {
-            once: true,
-          });
-        }
-      });
-    }
-  };
 
   useEffect(() => {
     const controller = new AbortController();

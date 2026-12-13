@@ -1,33 +1,20 @@
 import React, { useEffect, useState } from "react";
-
-import { GeoAltFill, TrophyFill } from "react-bootstrap-icons";
 import PaginationComponent from "../components/pagination";
+import { GeoAltFill, TrophyFill } from "react-bootstrap-icons";
+import { PlayerGrid, PlayerCard } from "../styles/tournaments.style.js";
+import { PlayerPhoto, PlayerName } from "../styles/tournaments.style.js";
+import { PlayerMeta, Status, Tabs } from "../styles/tournaments.style.js";
+import { EmptyState, ErrorMessage } from "../styles/tournaments.style.js";
+import { TournamentCard, HeroLabel } from "../styles/tournaments.style.js";
+import { Count, TeamList, TeamItem } from "../styles/tournaments.style.js";
+import { HeroTitle, HeroDescription } from "../styles/tournaments.style.js";
+import { Tab, Section, SectionTitle } from "../styles/tournaments.style.js";
+import { Page, Hero, TournamentHeader } from "../styles/tournaments.style.js";
 
-import {
-  Page,
-  Hero,
-  HeroLabel,
-  HeroTitle,
-  HeroDescription,
-  Tabs,
-  Tab,
-  Section,
-  SectionTitle,
-  TournamentCard,
-  TournamentHeader,
-  PlayerGrid,
-  PlayerCard,
-  PlayerPhoto,
-  PlayerName,
-  PlayerMeta,
-  Status,
-  EmptyState,
-  ErrorMessage,
-  Count,
-  TeamList,
-  TeamItem,
-} from "../styles/tournaments.style.js";
 import { useNavigate, useParams } from "react-router-dom";
+
+import fetchWithRetry from "../utils/fetchWithRetry";
+
 const API_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
 
 export default function ShpageezaFI() {
@@ -40,70 +27,6 @@ export default function ShpageezaFI() {
   const { id } = useParams();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const fetchWithRetry = async (url, signal, attempts = 3) => {
-    let lastError;
-
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      if (signal.aborted) {
-        throw new DOMException("Request aborted", "AbortError");
-      }
-
-      let response;
-
-      try {
-        response = await fetch(url, {
-          signal,
-          cache: "no-store",
-        });
-      } catch (error) {
-        if (signal.aborted || error.name === "AbortError") {
-          throw error;
-        }
-
-        lastError = error;
-
-        if (attempt === attempts - 1) {
-          throw lastError;
-        }
-
-        await sleep(1000 * (attempt + 1));
-        continue;
-      }
-
-      if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
-
-        lastError = new Error(
-          result.message || `Server error: ${response.status}`,
-        );
-
-        // Retry server errors, but don't retry client errors.
-        if (response.status < 500 || attempt === attempts - 1) {
-          throw lastError;
-        }
-
-        await sleep(1000 * (attempt + 1));
-        continue;
-      }
-
-      try {
-        return await response.json();
-      } catch (error) {
-        lastError = new Error("The server returned an invalid response.");
-
-        if (attempt === attempts - 1) {
-          throw lastError;
-        }
-
-        await sleep(1000 * (attempt + 1));
-      }
-    }
-
-    throw lastError || new Error("Unable to connect to the server.");
-  };
 
   useEffect(() => {
     const controller = new AbortController();

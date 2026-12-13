@@ -1,12 +1,13 @@
 import { toast } from "react-toastify";
-import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "react-bootstrap-icons";
+import React, { useEffect, useState } from "react";
 import BreadCrump from "../../components/breadCrump";
+import fetchWithRetry from "../../utils/fetchWithRetry";
 import { Button, Spinner, Modal } from "react-bootstrap";
+import { TeamPageButton } from "../../styles/teams.style";
 import { Container, Row, Col, Card } from "react-bootstrap";
 import EventManagement from "../../components/eventmanagement";
-import { TeamPageButton } from "../../styles/teams.style";
 
 const initialForm = {
   title: "",
@@ -47,12 +48,10 @@ export default function EventsPage() {
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteEventId, setDeleteEventId] = useState(null);
-
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState("");
 
@@ -60,65 +59,6 @@ export default function EventsPage() {
     /\/$/,
     "",
   );
-
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const fetchWithRetry = async (url, signal, attempts = 3) => {
-    let lastError;
-
-    if (!API_BASE_URL) {
-      throw new Error("Backend URL is not configured.");
-    }
-
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      if (signal?.aborted) {
-        throw new DOMException("Request aborted", "AbortError");
-      }
-
-      try {
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-          },
-          signal,
-          cache: "no-store",
-        });
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          const requestError = new Error(
-            data.message || `API request failed: ${response.status}`,
-          );
-
-          if (response.status < 500) {
-            throw requestError;
-          }
-
-          lastError = requestError;
-        } else {
-          return data;
-        }
-      } catch (requestError) {
-        if (signal?.aborted || requestError.name === "AbortError") {
-          throw requestError;
-        }
-
-        if (requestError.message.includes("API request failed: 4")) {
-          throw requestError;
-        }
-
-        lastError = requestError;
-      }
-
-      if (attempt < attempts - 1) {
-        await sleep(1000 * (attempt + 1));
-      }
-    }
-
-    throw lastError || new Error("Unable to load data.");
-  };
 
   const fetchEvents = async (signal) => {
     try {

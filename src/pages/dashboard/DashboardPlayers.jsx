@@ -1,15 +1,15 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { paginate } from "../../utils/paginate";
+import { Row, Badge } from "react-bootstrap";
 import MembershipPage from "../MembershipPage";
-import { ArrowLeft, PlusLg } from "react-bootstrap-icons";
+import { paginate } from "../../utils/paginate";
 import BreadCrump from "../../components/breadCrump";
 import useWindowSize from "../../utils/useWindowsSize";
 import { Col, Card, Modal, Table } from "react-bootstrap";
+import { ArrowLeft, PlusLg } from "react-bootstrap-icons";
 import { Form, Button, Container } from "react-bootstrap";
-import PaginationComponent from "../../components/pagination";
-import { Row, Badge } from "react-bootstrap";
 import { TeamPageButton } from "../../styles/teams.style";
+import PaginationComponent from "../../components/pagination";
 
 const API_BASE_URL = (import.meta.env.VITE_BACKEND_URL || "").replace(
   /\/$/,
@@ -140,9 +140,6 @@ export default function PlayersManagement() {
 
   const paginatedPlayers = paginate(filteredPlayers, currentPage, pageSize);
 
-  // console.log("Filtered Players:", filteredPlayers);
-  // console.log("Paginated Players:", paginatedPlayers);
-  // Update player status - SUPERADMIN ONLY
   const updatePlayerStatus = async (id, newStatus) => {
     if (!isSuperAdmin) {
       alert("Only superadmin can update player status.");
@@ -196,7 +193,6 @@ export default function PlayersManagement() {
     }
   };
 
-  // DELETE PLAYER - SUPERADMIN ONLY
   const onDeletePlayer = async (id) => {
     if (!isSuperAdmin) {
       alert("Only superadmin can delete players.");

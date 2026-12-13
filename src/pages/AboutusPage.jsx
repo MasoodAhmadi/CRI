@@ -6,9 +6,7 @@ import {
   Globe2,
   AwardFill,
 } from "react-bootstrap-icons";
-
-const heroImage =
-  "https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&w=1800&q=85";
+import { heroImage } from "../utils/links";
 
 const officials = [
   {

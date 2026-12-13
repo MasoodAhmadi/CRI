@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import useWindowSize from "../utils/useWindowsSize";
+import fetchWithRetry from "../utils/fetchWithRetry";
 import { Container, Row, Col, Card } from "react-bootstrap";
 import { ClockHistory, TrophyFill } from "react-bootstrap-icons";
 import { Button, Badge, Spinner, Alert } from "react-bootstrap";
@@ -21,67 +22,6 @@ export default function Events() {
     "",
   );
 
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const fetchWithRetry = async (url, signal, attempts = 3) => {
-    let lastError;
-
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      if (signal.aborted) {
-        throw new DOMException("Request aborted", "AbortError");
-      }
-
-      try {
-        if (!API_BASE_URL) {
-          throw new Error("Backend URL is not configured.");
-        }
-
-        const response = await fetch(url, {
-          signal,
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-
-          const error = new Error(
-            data.message || `Events API failed: ${response.status}`,
-          );
-
-          // Do not retry client errors (4xx).
-          if (response.status < 500 || attempt === attempts - 1) {
-            throw error;
-          }
-
-          lastError = error;
-        } else {
-          return await response.json();
-        }
-      } catch (error) {
-        if (signal.aborted || error.name === "AbortError") {
-          throw error;
-        }
-
-        lastError = error;
-
-        if (
-          error.message === "Backend URL is not configured." ||
-          error.message.startsWith("Events API failed: 4")
-        ) {
-          throw error;
-        }
-
-        if (attempt === attempts - 1) {
-          throw error;
-        }
-      }
-
-      await sleep(1000 * (attempt + 1));
-    }
-
-    throw lastError || new Error("Unable to load events.");
-  };
-
   useEffect(() => {
     const controller = new AbortController();
 
@@ -95,7 +35,6 @@ export default function Events() {
           controller.signal,
         );
 
-        // Supports both { success: true, data: [...] } and direct arrays.
         const eventData = Array.isArray(result) ? result : result.data;
 
         if (!Array.isArray(eventData)) {
@@ -142,7 +81,6 @@ Discover more about this event: ${eventUrl}`;
         "noopener,noreferrer",
       );
     } else if (platform === "instagram") {
-      // Opens the device's native sharing menu where available
       if (navigator.share) {
         try {
           await navigator.share({
@@ -353,7 +291,6 @@ Discover more about this event: ${eventUrl}`;
                   <TrophyFill size={25} />
                 </div>
 
-                {/* Champion information */}
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                   <div
                     className="fw-bold mb-1"
@@ -382,7 +319,6 @@ Discover more about this event: ${eventUrl}`;
                   </small>
                 </div>
 
-                {/* Winner badge */}
                 <Badge
                   className="champion-winner-badge ms-auto"
                   style={{

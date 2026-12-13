@@ -1,15 +1,9 @@
 import React from "react";
-import * as Avatar from "@radix-ui/react-avatar";
 import { createAvatar } from "@dicebear/core";
+import * as Avatar from "@radix-ui/react-avatar";
 import { adventurerNeutral } from "@dicebear/collection";
-
-import {
-  PlayerCardWrapper,
-  PlayerImage,
-  JerseyNumber,
-  PlayerInfo,
-  PlayerRole,
-} from "../styles/players.style";
+import { PlayerCardWrapper, PlayerImage } from "../styles/players.style";
+import { JerseyNumber, PlayerInfo, PlayerRole } from "../styles/players.style";
 
 const PlayerCard = ({ player, onClick }) => {
   const generatedAvatar = createAvatar(adventurerNeutral, {

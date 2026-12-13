@@ -1,10 +1,10 @@
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import BreadCrump from "../../components/breadCrump";
-import { ArrowLeft, PlusLg, Pencil, Trash } from "react-bootstrap-icons";
-import React, { useCallback, useEffect, useState } from "react";
-import { Modal, Badge, Spinner, InputGroup } from "react-bootstrap";
-import { Container, Row, Col, Card, Button, Form } from "react-bootstrap";
 import { TeamPageButton } from "../../styles/teams.style";
+import { Modal, Badge, Spinner, InputGroup } from "react-bootstrap";
+import { ArrowLeft, PlusLg, Pencil, Trash } from "react-bootstrap-icons";
+import { Container, Row, Col, Card, Button, Form } from "react-bootstrap";
 
 const API_BASE_URL = (
   import.meta.env.VITE_BACKEND_URL || "no backend service working!"

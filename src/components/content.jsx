@@ -7,6 +7,7 @@ import { Receipt, ArrowRight } from "react-bootstrap-icons";
 import { Calendar2CheckFill, PeopleFill } from "react-bootstrap-icons";
 import { Container, Card as BootstrapCard, Badge } from "react-bootstrap";
 import TeamLogo from "./teamLogo";
+import fetchWithRetry from "../utils/fetchWithRetry";
 
 export default function Content() {
   const navigate = useNavigate();
@@ -19,67 +20,6 @@ export default function Content() {
     /\/$/,
     "",
   );
-
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-  const fetchWithRetry = async (url, signal, attempts = 3) => {
-    let lastError;
-
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      if (signal.aborted) {
-        throw new DOMException("Request aborted", "AbortError");
-      }
-
-      try {
-        if (!API_BASE_URL) {
-          throw new Error("Backend URL is not configured.");
-        }
-
-        const response = await fetch(url, {
-          signal,
-          cache: "no-store",
-        });
-
-        if (!response.ok) {
-          const data = await response.json().catch(() => ({}));
-
-          const error = new Error(
-            data.message || `Matches API failed: ${response.status}`,
-          );
-
-          // Retry only temporary server errors.
-          if (response.status < 500 || attempt === attempts - 1) {
-            throw error;
-          }
-
-          lastError = error;
-        } else {
-          return await response.json();
-        }
-      } catch (error) {
-        if (signal.aborted || error.name === "AbortError") {
-          throw error;
-        }
-
-        lastError = error;
-
-        if (
-          error.message === "Backend URL is not configured." ||
-          error.message.startsWith("Matches API failed: 4")
-        ) {
-          throw error;
-        }
-
-        if (attempt === attempts - 1) {
-          throw error;
-        }
-      }
-
-      await sleep(1000 * (attempt + 1));
-    }
-
-    throw lastError || new Error("Unable to load matches.");
-  };
 
   useEffect(() => {
     const controller = new AbortController();
