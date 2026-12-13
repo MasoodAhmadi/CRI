@@ -143,7 +143,7 @@ Discover more about this event: ${eventUrl}`;
               {upcoming ? "Upcoming Event" : "Completed Event"}
             </Badge>
 
-            <small className="text-muted">
+            <small className="text-muted" style={{ color: "#595959" }}>
               <Calendar2CheckFill className="me-1" />
               {new Date(event.date).toLocaleDateString()}
             </small>
@@ -174,7 +174,9 @@ Discover more about this event: ${eventUrl}`;
             <div>
               <Card.Title className="fw-bold mb-1">{event.title}</Card.Title>
 
-              <small className="text-muted">Organized by {event.author}</small>
+              <small className="text-muted" style={{ color: "#595959" }}>
+                Organized by {event.author}
+              </small>
             </div>
           </div>
 
@@ -185,7 +187,7 @@ Discover more about this event: ${eventUrl}`;
           </Card.Text>
 
           <div className="d-flex justify-content-between align-items-center mt-4">
-            <small className="text-muted">
+            <small className="text-muted" style={{ color: "#595959" }}>
               {upcoming ? (
                 <>
                   <ClockHistory className="me-1" />
@@ -209,6 +211,8 @@ Discover more about this event: ${eventUrl}`;
                 className="fw-semibold text-muted share-label"
                 style={{
                   fontSize: isMobile ? "10px" : "13px",
+
+                  color: isMobile ? "#595959" : "#595959",
                 }}
               >
                 Share:

@@ -99,7 +99,12 @@ export default function Content() {
           </div>
 
           <button
-            className="btn btn-outline-success rounded-pill px-3"
+            className="btn rounded-pill px-3"
+            style={{
+              color: "#146c43",
+              border: "1px solid #146c43",
+              backgroundColor: "#ffffff",
+            }}
             onClick={() => navigate("/matches")}
           >
             All Matches <ArrowRight />

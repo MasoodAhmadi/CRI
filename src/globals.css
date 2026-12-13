@@ -1733,6 +1733,28 @@ footer {
   letter-spacing: 2px;
 }
 
+/* Accessible text colors */
+.accessible-muted {
+  color: #595959 !important;
+}
+
+.accessible-success {
+  color: #146c43 !important;
+}
+
+/* Accessible outline button */
+.btn-accessible-success {
+  color: #146c43;
+  background-color: #ffffff;
+  border: 1px solid #146c43;
+}
+
+.btn-accessible-success:hover {
+  color: #ffffff;
+  background-color: #146c43;
+  border-color: #146c43;
+}
+
 @media (max-width: 576px) {
   .not-found-page {
     padding: 30px 18px;
