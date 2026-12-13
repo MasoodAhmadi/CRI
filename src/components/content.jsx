@@ -92,7 +92,7 @@ export default function Content() {
       <section className="mb-5 mt-5 p-4">
         <div className="d-flex justify-content-between align-items-center mb-4 gap-2 flex-wrap">
           <div>
-            <h3 className="fw-bold mb-1">Latest Matches</h3>
+            <h2 className="fw-bold mb-1">Latest Matches</h2>
             <p className="accessible-muted mb-0 small">
               Catch up on the latest action
             </p>
@@ -130,9 +130,9 @@ export default function Content() {
                     <div className="d-flex align-items-center justify-content-between">
                       <div className="text-center flex-fill">
                         <TeamLogo teamName={match.team1?.name} />
-                        <h6 className="fw-bold mt-2 mb-2">
+                        <div className="fw-bold mt-2 mb-2">
                           {match.team1?.name}
-                        </h6>
+                        </div>
                         <Badge bg="primary">{match.team1?.score ?? "-"}</Badge>
                       </div>
 
@@ -152,9 +152,9 @@ export default function Content() {
                             }}
                           />
                         )} */}
-                        <h6 className="fw-bold mt-2 mb-2">
+                        <div className="fw-bold mt-2 mb-2">
                           {match.team2?.name}
-                        </h6>
+                        </div>
                         <Badge bg="danger">{match.team2?.score ?? "-"}</Badge>
                       </div>
                     </div>
@@ -177,11 +177,11 @@ export default function Content() {
       {/* Explore Section */}
       <section className="mt-5 py-4">
         <div className="text-center mb-4">
-          <h3 className="fw-bold mb-2">
+          <h2 className="fw-bold mb-2">
             <Badge bg="success" className="mb-2">
               Explore
             </Badge>
-          </h3>
+          </h2>
           <p className="accessible-muted mb-0">
             Explore events, teams and matches
           </p>
@@ -225,7 +225,7 @@ export default function Content() {
                     {React.cloneElement(item.icon, { size: 35 })}
                   </div>
 
-                  <h5 className="fw-bold mb-2">{item.title}</h5>
+                  <h3 className="fw-bold mb-2">{item.title}</h3>
 
                   <p className="accessible-muted small mb-0">
                     {item.description}
