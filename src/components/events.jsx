@@ -455,7 +455,7 @@ Discover more about this event: ${eventUrl}`;
             ) : (
               <div className="bg-light rounded-4 p-5 text-center">
                 <ClockHistory size={40} className="text-secondary mb-3" />
-                <h5 className="fw-bold">No Past Events Yet</h5>
+                <h3 className="fw-bold">No Past Events Yet</h3>
                 <p className="text-muted mb-0">
                   Completed events will be displayed here.
                 </p>
