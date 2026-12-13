@@ -118,8 +118,6 @@ Discover more about this event: ${eventUrl}`;
     .sort((a, b) => new Date(b.date) - new Date(a.date))
     .slice(0, 2);
 
-  console.log("Past Events:", pastEvents);
-
   const EventCard = ({ event, upcoming }) => (
     <Col lg={6} md={6} sm={12} className="mb-3">
       <Card
@@ -173,7 +171,9 @@ Discover more about this event: ${eventUrl}`;
             </div>
 
             <div>
-              <Card.Title className="fw-bold mb-1">{event.title}</Card.Title>
+              <Card.Title as="h3" className="fw-bold mb-1">
+                {event.title}
+              </Card.Title>
 
               <small className="text-muted" style={{ color: "#595959" }}>
                 Organized by {event.author}
@@ -318,7 +318,7 @@ Discover more about this event: ${eventUrl}`;
                     🏆 TOURNAMENT CHAMPION
                   </div>
 
-                  <h5
+                  <h4
                     className="fw-bold mb-0"
                     style={{
                       color: "#60430c",
@@ -327,7 +327,7 @@ Discover more about this event: ${eventUrl}`;
                     }}
                   >
                     {event.champion}
-                  </h5>
+                  </h4>
 
                   <small style={{ color: "#94702a", fontSize: "12px" }}>
                     Congratulations to the winners!

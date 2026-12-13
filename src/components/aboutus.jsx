@@ -22,7 +22,7 @@ export default function AboutUs() {
                 <h2 className="fw-bold text-dark mb-3">
                   AFGHANISTAN SPORTS ASSOCIATION
                 </h2>
-                <h5 className="accessible-success mb-3">Tampere, Finland</h5>
+                <h3 className="accessible-success mb-3">Tampere, Finland</h3>{" "}
                 <p className="text-bold mb-3 accessible-muted">
                   The Afghanistan Sports Association in Tampere, Finland, is a
                   community-driven organization run by Afghans living in
@@ -34,7 +34,6 @@ export default function AboutUs() {
                   <strong>🏏 Cricket:</strong> Matches, training sessions,
                   tournaments and community cricket activities.
                 </p>
-
                 <p>
                   <strong>⚽ Football:</strong> Friendly matches, competitions
                   and opportunities for players.
