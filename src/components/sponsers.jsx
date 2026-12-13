@@ -32,8 +32,7 @@ export default function Sponsers() {
             OUR SUPPORTERS
           </Badge>
 
-          <h2 className="fw-bold">Our Sponsors</h2>
-
+          <h3 className="fw-bold mb-1">{sponsor.name}</h3>
           <p className="text-muted">
             Thank you to our sponsors for supporting cricket, football and our
             community in Tampere.
@@ -67,8 +66,7 @@ export default function Sponsers() {
                   </div>
 
                   {/* Sponsor Name */}
-                  <h5 className="fw-bold mb-1">{sponsor.name}</h5>
-
+                  <h3 className="fw-bold mb-1">{sponsor.name}</h3>
                   <Badge bg="success" className="mb-3">
                     Official Sponsor
                   </Badge>
