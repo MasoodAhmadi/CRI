@@ -6,7 +6,8 @@ import { Container, Row, Col, Card } from "react-bootstrap";
 import { ClockHistory, TrophyFill } from "react-bootstrap-icons";
 import { Button, Badge, Spinner, Alert } from "react-bootstrap";
 import { ArrowRight, Calendar2CheckFill } from "react-bootstrap-icons";
-import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
+// import { Whatsapp, Facebook, Instagram, Share } from "react-bootstrap-icons";
+import { FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
 
 export default function Events() {
   const [events, setEvents] = useState([]);
@@ -213,44 +214,53 @@ Discover more about this event: ${eventUrl}`;
                 Share:
               </small>
 
-              <Button
-                variant="light"
-                className="social-share whatsapp-share"
+              {/* WhatsApp */}
+              <button
+                type="button"
+                className="social-share whatsapp-share btn btn-light"
                 style={{
-                  width: isMobile ? "34px" : "20px",
-                  height: isMobile ? "34px" : "20px",
+                  width: "20px",
+                  height: "20px",
                   background: "transparent",
                 }}
+                aria-label="Share on WhatsApp"
+                title="Share on WhatsApp"
                 onClick={() => handleShare(event, "whatsapp")}
               >
-                <Whatsapp size={isMobile ? 13 : 18} />
-              </Button>
+                <FaWhatsapp aria-hidden="true" />
+              </button>
 
-              <Button
-                variant="light"
-                className="social-share facebook-share"
+              {/* Facebook */}
+              <button
+                type="button"
+                className="social-share facebook-share btn btn-light"
                 style={{
-                  width: isMobile ? "34px" : "20px",
-                  height: isMobile ? "34px" : "20px",
+                  width: "20px",
+                  height: "20px",
                   background: "transparent",
                 }}
+                aria-label="Share on Facebook"
+                title="Share on Facebook"
                 onClick={() => handleShare(event, "facebook")}
               >
-                <Facebook size={isMobile ? 13 : 18} />
-              </Button>
+                <FaFacebookF aria-hidden="true" />
+              </button>
 
-              <Button
-                variant="light"
-                className="social-share instagram-share"
+              {/* Instagram */}
+              <button
+                type="button"
+                className="social-share instagram-share btn btn-light"
                 style={{
-                  width: isMobile ? "34px" : "20px",
-                  height: isMobile ? "34px" : "20px",
+                  width: "20px",
+                  height: "20px",
                   background: "transparent",
                 }}
+                aria-label="Share on Instagram"
+                title="Share on Instagram"
                 onClick={() => handleShare(event, "instagram")}
               >
-                <Instagram size={isMobile ? 13 : 18} />
-              </Button>
+                <FaInstagram aria-hidden="true" />
+              </button>
             </div>
 
             <Button
