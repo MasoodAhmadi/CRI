@@ -1,0 +1,26 @@
+# Afghanistan Sports Association
+
+> The Afghanistan Sports Association is a community-driven sports organization based in Tampere, Finland. It brings people together through cricket and football, supporting teamwork, healthy living, sporting activities and Afghan community culture.
+
+## Main website
+
+- [Home](https://afghans-tampere-sport.vercel.app/): Information about the association.
+- [About Us](https://afghans-tampere-sport.vercel.app/about): Learn about the association and its activities.
+- [Events](https://afghans-tampere-sport.vercel.app/events): Upcoming and past sports events.
+- [Matches](https://afghans-tampere-sport.vercel.app/matches): Match schedules, scores and results.
+- [Teams](https://afghans-tampere-sport.vercel.app/teams): Participating teams and profiles.
+- [Players](https://afghans-tampere-sport.vercel.app/players): Player information.
+
+## About the association
+
+The association promotes cricket and football in Tampere, Finland. Its activities include matches, training sessions, tournaments and community sports events.
+
+## Content guidance
+
+- Use the website's public pages as the source for current event and match information.
+- Event schedules and results may change.
+- Do not assume unpublished or unavailable information is accurate.
+
+## Contact
+
+Visit the website's contact section for the association's current contact information.
