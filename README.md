@@ -1,8 +1,5 @@
 # Afghanistan Cricket Association Tampere
 
-React 18 single-page app built with [Vite](https://vite.dev), React Router, React-Bootstrap and styled-components.
-(Converted from Next.js.)
-
 ## Getting started
 
     npm install
@@ -15,21 +12,21 @@ React 18 single-page app built with [Vite](https://vite.dev), React Router, Reac
 
 Vite only exposes variables prefixed with `VITE_` to the browser (read via `import.meta.env.VITE_*`):
 
-| Variable | Used for |
-| --- | --- |
+| Variable                                    | Used for                              |
+| ------------------------------------------- | ------------------------------------- |
 | `VITE_BACKEND_URL` (+ `_2`, `_3` fallbacks) | Base URL of the Express/Mongo backend |
-| `VITE_DEFAULT_USERPASSWORD`, `VITE_ROLE` | Defaults sent by the membership form |
+| `VITE_DEFAULT_USERPASSWORD`, `VITE_ROLE`    | Defaults sent by the membership form  |
 
 Restart the dev server after changing `.env`.
 
 ## Routes (src/App.jsx)
 
-| Path | Page |
-| --- | --- |
-| `/` | Home |
-| `/about`, `/events`, `/matches`, `/membership` | Public pages |
+| Path                                                                        | Page            |
+| --------------------------------------------------------------------------- | --------------- |
+| `/`                                                                         | Home            |
+| `/about`, `/events`, `/matches`, `/membership`                              | Public pages    |
 | `/dashboard`, `/dashboard/users`, `/dashboard/events`, `/dashboard/matches` | Admin dashboard |
-| `/notFound`, `*` | 404 |
+| `/notFound`, `*`                                                            | 404             |
 
 ## Deployment
 
